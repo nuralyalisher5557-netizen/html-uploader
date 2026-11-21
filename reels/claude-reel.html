@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Claude Reels</title>
+<style>
+  :root{--bg:#141210;--cream:#f5efe6;--accent:#d97757;--accent2:#f0b48f;--muted:#b9ad9f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:"Inter","Noto Color Emoji",sans-serif;color:var(--cream)}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  .bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 50% 30%,#2a1d16 0%,var(--bg) 70%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55}
+  #b1{width:700px;height:700px;background:var(--accent);left:-200px;top:200px}
+  #b2{width:600px;height:600px;background:#7a4a8f;right:-220px;bottom:200px;opacity:.35}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 90px;text-align:center;opacity:0}
+  .tag{font-size:40px;font-weight:700;letter-spacing:8px;color:var(--accent2);text-transform:uppercase;margin-bottom:40px}
+  h1{font-size:118px;line-height:1.05;font-weight:800;letter-spacing:-2px}
+  h2{font-size:92px;line-height:1.08;font-weight:800;letter-spacing:-1.5px;margin-bottom:60px}
+  p{font-size:52px;line-height:1.35;color:var(--muted);font-weight:500}
+  .acc{color:var(--accent)}
+  .item{display:flex;align-items:center;gap:36px;width:900px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:36px;padding:40px 44px;margin:16px 0;text-align:left;font-size:50px;font-weight:600}
+  .item .ic{font-size:72px;width:90px;text-align:center}
+  .spark{width:260px;height:260px;margin-bottom:60px}
+  .pill{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:50px;padding:30px 56px;white-space:nowrap;border-radius:999px;margin-top:70px}
+  .big{font-size:150px;font-weight:900;letter-spacing:-3px;line-height:1}
+  .handle{position:absolute;bottom:110px;left:0;right:0;text-align:center;font-size:36px;color:var(--muted);letter-spacing:3px}
+  #bar{position:absolute;top:70px;left:90px;right:90px;height:8px;border-radius:8px;background:rgba(255,255,255,.12)}
+  #barfill{height:100%;width:0;border-radius:8px;background:var(--accent)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div id="bar"><div id="barfill"></div></div>
+
+  <!-- 1: hook -->
+  <div class="scene" id="s1">
+    <svg class="spark" viewBox="0 0 100 100" id="spark1"><g fill="#d97757">
+      <rect x="46" y="4" width="8" height="92" rx="4"/>
+      <rect x="46" y="4" width="8" height="92" rx="4" transform="rotate(45 50 50)"/>
+      <rect x="46" y="4" width="8" height="92" rx="4" transform="rotate(90 50 50)"/>
+      <rect x="46" y="4" width="8" height="92" rx="4" transform="rotate(135 50 50)"/></g></svg>
+    <h1 class="ln">Әлі <span class="acc">Claude</span>-ты</h1>
+    <h1 class="ln">қолданбай</h1>
+    <h1 class="ln">жүрсің бе? 🤔</h1>
+  </div>
+
+  <!-- 2: what -->
+  <div class="scene" id="s2">
+    <div class="tag ln">Claude дегеніміз не?</div>
+    <h2 class="ln">Сенің жеке<br><span class="acc">AI көмекшің</span></h2>
+    <p class="ln">Жазады, талдайды, код жазады<br>және сенімен бірге ойлайды.</p>
+  </div>
+
+  <!-- 3: use cases -->
+  <div class="scene" id="s3">
+    <div class="tag ln">Не үшін керек?</div>
+    <div class="item ln"><span class="ic">✍️</span>Пост, сценарий, мәтін</div>
+    <div class="item ln"><span class="ic">📊</span>Құжат пен кесте талдау</div>
+    <div class="item ln"><span class="ic">💻</span>Сайт пен код жасау</div>
+    <div class="item ln"><span class="ic">🎓</span>Оқу мен зерттеу</div>
+    <div class="item ln"><span class="ic">💼</span>Бизнес пен жоспарлау</div>
+  </div>
+
+  <!-- 4: why learn -->
+  <div class="scene" id="s4">
+    <div class="tag ln">Неге қазір үйрену керек?</div>
+    <div class="big ln acc">×10</div>
+    <p class="ln" style="margin-bottom:60px">уақыт үнемдейсің</p>
+    <h2 class="ln" style="font-size:76px;margin-bottom:30px">AI-ды білетін адам —</h2>
+    <h2 class="ln" style="font-size:76px">болашақтың <span class="acc">маманы</span></h2>
+  </div>
+
+  <!-- 5: announce -->
+  <div class="scene" id="s5">
+    <div class="tag ln">🔥 Жақында</div>
+    <h1 class="ln">Claude бойынша</h1>
+    <h1 class="ln acc" style="font-size:132px;white-space:nowrap">МИНИ‑КУРС</h1>
+    <p class="ln" style="margin-top:50px">Нөлден бастап · Қазақ тілінде<br>Тек практика</p>
+  </div>
+
+  <!-- 6: CTA -->
+  <div class="scene" id="s6">
+    <h2 class="ln">Өткізіп алма! 🔔</h2>
+    <p class="ln">Жазылып қой — курс ашылғанда<br>бірінші болып білесің</p>
+    <div class="pill ln">Директке «КУРС» деп жаз</div>
+  </div>
+
+  <div class="handle">Сақтап қой 📌 · Досыңа жібер</div>
+</div>
+<script>
+const DUR = 28;
+const scenes = [ // id, start, end
+  ['s1',0,3.6],['s2',3.6,8.2],['s3',8.2,14.4],['s4',14.4,19.4],['s5',19.4,24.6],['s6',24.6,28]
+];
+const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x,0),1), 3);
+window.renderAt = function(t){
+  document.getElementById('barfill').style.width = (t/DUR*100)+'%';
+  document.getElementById('b1').style.transform = `translate(${Math.sin(t*0.6)*120}px,${Math.cos(t*0.4)*200}px)`;
+  document.getElementById('b2').style.transform = `translate(${Math.cos(t*0.5)*140}px,${Math.sin(t*0.35)*180}px)`;
+  const sp = document.getElementById('spark1');
+  sp.style.transform = `rotate(${t*40}deg) scale(${0.6+0.4*ease(t/0.8)})`;
+  for (const [id,a,b] of scenes){
+    const el = document.getElementById(id);
+    const fadeOut = (id==='s6') ? 1 : 1 - ease((t-(b-0.35))/0.35);
+    const vis = (t>=a && t<b) ? Math.min(ease((t-a)/0.3), fadeOut) : 0;
+    el.style.opacity = vis;
+    el.style.transform = `scale(${1 + 0.04*(1-fadeOut)})`;
+    el.querySelectorAll('.ln').forEach((ln,i)=>{
+      const p = ease((t - a - 0.12 - i*0.22)/0.5);
+      ln.style.opacity = p;
+      ln.style.transform = `translateY(${(1-p)*70}px)`;
+    });
+  }
+  const pill = document.querySelector('#s6 .pill');
+  if (t>26) pill.style.transform = `scale(${1+0.05*Math.sin((t-26)*8)})`;
+};
+renderAt(0);
+</script>
+</body>
+</html>

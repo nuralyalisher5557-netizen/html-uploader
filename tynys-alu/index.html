@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адамның тыныс алу мүшелері</title>
+<meta name="description" content="7-сынып биология, §27. Адамның тыныс алу мүшелері – интерактивті 3D сабақ">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, clinical-but-friendly virtual biology lab for a 7th-grade class on a 16:9 board.
+IDEA: a glass lab bench — every section is one instrument: a live specimen in the middle, glass notes around it.
+PICTURE: real-time 3D anatomy (Three.js) or layered animated cross-sections, filling the centre.
+COLOUR and TYPE: sky-white lab ground, glass panels, medical blue lead, mint support, O2 blue / CO2 violet; Montserrat + Nunito.
+LAYOUT: collapsible left rail, top control bar, per-section grid: notes | stage | notes, controls under the stage.
+*/
+:root{color-scheme:light;--bg:#eef7fd;--ink:#11314a;--ink2:#3d5a72;--mut:#6b8399;--blue:#1d8bea;--blue2:#0f6cc4;--mint:#14ad8d;--o2:#2f9bff;--co2:#9b5cf2;--warm:#ff9d4d;--red:#e2384d;--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.82);--line:rgba(255,255,255,.9);--sh:0 12px 34px rgba(25,86,140,.13),0 2px 6px rgba(25,86,140,.06);--r:22px;--nav:258px}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.ttl{font-family:Montserrat,Nunito,system-ui,sans-serif;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+/* lab background */
+#lab{position:fixed;inset:0;z-index:0;background:
+ radial-gradient(1100px 600px at 78% -10%,rgba(255,255,255,.95),transparent 60%),
+ radial-gradient(900px 700px at 8% 110%,rgba(170,226,214,.45),transparent 60%),
+ radial-gradient(700px 500px at 105% 70%,rgba(160,205,255,.45),transparent 60%),
+ linear-gradient(180deg,#e7f4fd,#f4fafe 55%,#e9f3fb)}
+#lab svg{position:absolute;opacity:.5}
+#lab .win{position:absolute;right:4%;top:0;width:38%;height:55%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 2px,transparent 2px 22%),linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));filter:blur(2px);opacity:.6}
+#app{position:relative;z-index:1;display:grid;grid-template-columns:var(--nav) minmax(0,1fr);height:100%;transition:grid-template-columns .35s}
+body.navmin{--nav:76px}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+/* nav */
+#nav{margin:12px 0 12px 12px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 10px}
+.brand svg{flex:none;width:44px;height:44px}
+.brand b{font:700 17px/1.15 Montserrat,sans-serif;display:block}
+.brand span{font-size:13px;color:var(--mut)}
+#navlist{list-style:none;margin:0;padding:0 2px;overflow-y:auto;flex:1;scrollbar-width:thin}
+#navlist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;border-radius:14px;padding:7px 9px;min-height:40px;font-size:15px;line-height:1.2;color:var(--ink2);transition:background .2s,color .2s}
+#navlist button i{font-style:normal;flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:700 12px Montserrat,sans-serif;background:rgba(29,139,234,.09);color:var(--blue2)}
+#navlist button:hover{background:rgba(255,255,255,.7)}
+#navlist button.on{background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;box-shadow:0 6px 16px rgba(22,119,214,.35)}
+#navlist button.on i{background:rgba(255,255,255,.22);color:#fff}
+body.navmin #navlist button span,body.navmin .brand div{display:none}
+#navToggle{border:0;background:rgba(255,255,255,.7);border-radius:12px;min-height:40px;font-size:14px;color:var(--ink2)}
+/* main */
+#main{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#top{margin:12px 12px 0;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#top .crumb{display:flex;align-items:center;gap:10px;margin-right:auto;padding-left:6px}
+#top .crumb b{font:700 15px Montserrat,sans-serif;background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;border-radius:10px;padding:4px 10px}
+#top .crumb span{font:600 16px Montserrat,sans-serif;color:var(--ink2)}
+.tb{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.72);border-radius:14px;min-height:44px;min-width:44px;padding:0 12px;font-size:15px;font-weight:600;color:var(--ink2);box-shadow:0 2px 8px rgba(25,86,140,.08);transition:transform .15s,background .2s}
+.tb:hover{transform:translateY(-1px);background:#fff}
+.tb svg{width:20px;height:20px;flex:none}
+.tb.on{background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;border-color:transparent}
+.tb.mint.on{background:linear-gradient(135deg,#1cc29f,#0f9b7e)}
+#menuBtn{display:none}
+#stageArea{position:relative;min-height:0;overflow:hidden}
+/* sections */
+.sec{position:absolute;inset:0;padding:12px;display:grid;grid-template-columns:minmax(250px,22%) minmax(0,1fr) minmax(250px,24%);grid-template-rows:minmax(0,1fr) auto;gap:12px;opacity:0;visibility:hidden;transform:translateX(40px) scale(.985);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
+.sec.on{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sec.back{transform:translateX(-40px) scale(.985)}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:2px}
+.head{padding:16px 18px}
+.head .no{font:700 13px Montserrat,sans-serif;color:var(--blue2);background:rgba(29,139,234,.1);border-radius:8px;padding:3px 8px;display:inline-block;margin-bottom:6px}
+.head h1{margin:0;font-size:clamp(24px,2.1vw,40px);line-height:1.08;text-wrap:balance}
+.head p{margin:8px 0 0;color:var(--ink2);font-size:clamp(15px,1.05vw,19px)}
+.card{padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:clamp(16px,1.1vw,20px);display:flex;align-items:center;gap:8px}
+.card p{margin:0 0 6px;font-size:clamp(15px,.98vw,18px)}
+.card p:last-child{margin-bottom:0}
+ul.facts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+ul.facts li{position:relative;padding-left:28px;font-size:clamp(14.5px,.96vw,18px);line-height:1.38}
+ul.facts li::before{content:"";position:absolute;left:4px;top:.32em;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fd0ff,#1d8bea);box-shadow:0 2px 5px rgba(29,139,234,.35)}
+ul.facts.mint li::before{background:radial-gradient(circle at 35% 35%,#8ff0d6,#14ad8d)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 9px;border-radius:14px;font-size:clamp(14.5px,.95vw,17.5px);line-height:1.35;transition:background .3s,box-shadow .3s;cursor:pointer}
+ol.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px Montserrat,sans-serif;background:rgba(29,139,234,.12);color:var(--blue2)}
+ol.steps li.on{background:#fff;box-shadow:0 4px 14px rgba(29,139,234,.18)}
+ol.steps li.on::before{background:var(--blue);color:#fff}
+ol.steps.ex li.on::before{background:var(--co2)}
+ol.steps li.done::before{background:var(--mint);color:#fff}
+.goal{display:flex;gap:12px;align-items:flex-start}
+.goal svg{flex:none;width:38px;height:38px}
+.note{font-size:13.5px;color:var(--mut);line-height:1.35}
+.tag{display:inline-block;font:700 12px Montserrat,sans-serif;padding:3px 8px;border-radius:8px;background:rgba(20,173,141,.12);color:#0b7d66}
+.tag.v{background:rgba(155,92,242,.12);color:#6b33c4}
+/* stage */
+.stage{position:relative;border-radius:26px;overflow:hidden;min-height:260px;background:radial-gradient(70% 70% at 50% 45%,rgba(255,255,255,.75),rgba(225,240,252,.35) 70%,rgba(214,234,250,.15));border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 0 60px rgba(255,255,255,.6),var(--sh)}
+.stage>canvas,.stage>svg.full{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage>canvas.webgl{touch-action:none;cursor:grab}
+.stage .floor{position:absolute;left:15%;right:15%;bottom:4%;height:12%;background:radial-gradient(closest-side,rgba(40,110,170,.18),transparent);pointer-events:none}
+.kind{position:absolute;left:12px;top:12px;z-index:3;font:700 12px Montserrat,sans-serif;color:var(--ink2);background:rgba(255,255,255,.8);border-radius:9px;padding:4px 9px;pointer-events:none}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.labels svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:700 clamp(12.5px,.88vw,16px)/1 Montserrat,sans-serif;color:var(--ink);background:rgba(255,255,255,.9);border:1px solid #fff;border-radius:11px;padding:7px 10px;box-shadow:0 4px 12px rgba(25,86,140,.16);transition:opacity .3s,background .3s,color .3s;pointer-events:auto;cursor:pointer}
+.lbl.hot{background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff}
+.lbl.dim{opacity:.35}
+.lbl.passive{pointer-events:none;cursor:default}
+.dot{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1d8bea;border:3px solid #fff;box-shadow:0 0 0 4px rgba(29,139,234,.25);pointer-events:none}
+.dot.n{width:26px;height:26px;margin:-13px 0 0 -13px;display:grid;place-items:center;color:#fff;font:700 12px Montserrat,sans-serif;border-width:2px;pointer-events:auto;cursor:pointer}
+.tools3d{position:absolute;right:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:6px}
+.tools3d button{width:42px;height:42px;border-radius:13px;border:1px solid #fff;background:rgba(255,255,255,.85);display:grid;place-items:center;box-shadow:0 3px 10px rgba(25,86,140,.12)}
+.tools3d button.on{background:#1d8bea;color:#fff}
+.tools3d svg{width:20px;height:20px}
+/* controls row */
+.ctrl{grid-column:1/-1;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctrl .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctrl .sep{width:1px;align-self:stretch;background:rgba(17,49,74,.12);margin:0 4px}
+.btn{border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.8);border-radius:14px;min-height:44px;padding:0 14px;font-weight:700;font-size:clamp(14px,.92vw,16.5px);color:var(--ink2);box-shadow:0 2px 8px rgba(25,86,140,.08);display:inline-flex;align-items:center;gap:7px;transition:transform .15s,background .2s,color .2s}
+.btn:hover{transform:translateY(-1px);background:#fff}
+.btn.on{background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(22,119,214,.3)}
+.btn.v.on{background:linear-gradient(135deg,#a874f7,#7b3fe0)}
+.btn.m.on{background:linear-gradient(135deg,#1cc29f,#0f9b7e)}
+.btn.big{min-height:54px;padding:0 22px;font-size:clamp(16px,1.1vw,20px);background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(22,119,214,.35)}
+.btn svg{width:18px;height:18px}
+.rng{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink2);background:rgba(255,255,255,.7);border-radius:14px;padding:0 12px;min-height:44px}
+.rng input{width:120px;accent-color:var(--blue)}
+.ctrl .lab{font-size:13px;font-weight:700;color:var(--mut);margin-right:2px}
+/* info panel for parts */
+.pinfo h2{margin:0 0 6px;font-size:clamp(20px,1.5vw,28px);line-height:1.1}
+.pinfo .k{font:700 13px Montserrat,sans-serif;color:var(--blue2);margin:10px 0 3px;text-transform:none}
+.pinfo p{margin:0;font-size:clamp(15px,1vw,18px)}
+.pinfo .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px Montserrat,sans-serif;margin-right:8px;vertical-align:middle}
+/* meters */
+.meter{margin:8px 0}
+.meter .t{display:flex;justify-content:space-between;font-size:14.5px;font-weight:700;color:var(--ink2)}
+.meter .t em{font-style:normal;color:var(--blue2)}
+.meter .bar{height:14px;border-radius:9px;background:rgba(17,49,74,.08);overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;width:50%;border-radius:9px;background:linear-gradient(90deg,#7cc8ff,#1d8bea);transition:width .25s}
+.meter.v .bar i{background:linear-gradient(90deg,#d4b3ff,#9b5cf2)}
+.meter.m .bar i{background:linear-gradient(90deg,#9cf0db,#14ad8d)}
+.meter.r .bar i{background:linear-gradient(90deg,#ffb3a6,#e2384d)}
+.big-n{font:800 clamp(30px,2.6vw,48px)/1 Montserrat,sans-serif;color:var(--blue2)}
+/* route map */
+.route{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.route button{border:1px solid #fff;background:rgba(255,255,255,.75);border-radius:12px;padding:6px 9px;font-size:13.5px;font-weight:700;color:var(--ink2);min-height:38px}
+.route button.on{background:#1d8bea;color:#fff}
+.route button.done{background:rgba(20,173,141,.15);color:#0b7d66}
+.route .ar{color:var(--mut);font-size:12px}
+.prog{flex:1 1 220px;height:10px;border-radius:6px;background:rgba(17,49,74,.08);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cc8ff,#1d8bea,#14ad8d)}
+/* caption over stage */
+.cap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;max-width:min(88%,720px);text-align:center;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.88);box-shadow:var(--sh);font-size:clamp(15px,1.05vw,19px);font-weight:600;transition:opacity .35s;pointer-events:none}
+.cap b{color:var(--blue2);font-family:Montserrat,sans-serif}
+.cap:empty{opacity:0}
+.inset{position:absolute;z-index:3;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 30px rgba(25,86,140,.25);background:#fff}
+.inset canvas,.inset svg{width:100%;height:100%;display:block}
+.inset-t{position:absolute;z-index:3;font:700 13px Montserrat,sans-serif;background:rgba(255,255,255,.92);padding:5px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(25,86,140,.12)}
+.chart{position:relative;height:120px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--ink2)}
+.statement{position:absolute;z-index:3;max-width:min(300px,30%);padding:12px 14px 12px 48px;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:var(--sh);font-size:clamp(14px,.98vw,18px);font-weight:600;line-height:1.3;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .6s,transform .6s}
+.statement.on{opacity:1;transform:none}
+.statement b{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2e9bf2,#1677d6);color:#fff;font:700 14px Montserrat,sans-serif}
+.final{font:700 clamp(18px,1.5vw,28px)/1.25 Montserrat,sans-serif;text-align:center;color:var(--blue2)}
+/* presentation mode */
+body.pres .sec{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
+body.pres .sec>.col{display:none}
+body.pres #nav{display:none}
+body.pres #app{grid-template-columns:0 minmax(0,1fr)}
+.modal{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(220,236,250,.55);backdrop-filter:blur(6px)}
+.modal.on{display:grid}
+.modal .box{width:min(860px,94%);padding:18px 20px}
+.modal .box h2{margin:0 0 8px}
+.x{float:right}
+@media (prefers-reduced-motion:reduce){.sec{transition:opacity .2s}}
+/* tablet / phone */
+@media (max-width:1100px){.sec{grid-template-columns:minmax(220px,30%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.sec>.col.r{grid-column:1/-1;grid-row:3;flex-direction:row;overflow-x:auto}.sec>.col.r>*{flex:1 0 260px}.sec>.ctrl{grid-row:4}.sec{overflow-y:auto}.sec>.col.l{grid-row:1/3}.sec>.stage{grid-row:1/3;min-height:420px}}
+@media (max-width:760px){
+ body{overflow:auto}#app{grid-template-columns:1fr;height:auto;min-height:100%}
+ #nav{position:fixed;z-index:50;left:0;top:0;bottom:0;width:280px;margin:0;border-radius:0 22px 22px 0;transform:translateX(-105%);transition:transform .3s}
+ body.navopen #nav{transform:none}body.navmin{--nav:258px}body.navmin #navlist button span,body.navmin .brand div{display:initial}
+ #navToggle{display:none}#menuBtn{display:inline-flex}
+ #top{position:sticky;top:0;z-index:30;margin:8px}#top .crumb span{display:none}
+ #stageArea{overflow:visible}
+ .sec{position:relative;inset:auto;display:none;grid-template-columns:1fr;grid-template-rows:none;padding:8px;transform:none}
+ .sec.on{display:grid}
+ .sec>*{grid-column:1!important;grid-row:auto!important}
+ .sec>.col{overflow:visible}.sec>.col.r{flex-direction:column}
+ .sec>.stage{order:2;height:62vh;min-height:340px}.sec>.col.l{order:1}.sec>.ctrl{order:3}.sec>.col.r{order:4}
+ .statement{max-width:44%;font-size:13px;padding:8px 8px 8px 38px}.statement b{width:22px;height:22px;left:9px;top:9px}
+ .tb .t{display:none}
+}
+
+</style>
+</head>
+<body>
+<div id="lab" aria-hidden="true"><div class="win"></div>
+<svg style="right:6%;top:6%;width:120px;height:260px" viewBox="0 0 120 260"><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M30 10 C100 50 20 90 90 130 S20 210 90 250" stroke="#8cc6f2"/><path d="M90 10 C20 50 100 90 30 130 S100 210 30 250" stroke="#9fe3cf"/></g><g stroke="#c9dff2" stroke-width="3"><path d="M40 30h40M45 70h30M40 110h40M45 150h30M40 190h40M45 230h30"/></g></svg>
+<svg style="left:2%;bottom:0;width:240px;height:260px" viewBox="0 0 240 260"><g fill="#9fd9b6" opacity=".55"><path d="M120 260 C110 180 60 150 20 120 C70 130 110 160 120 200Z"/><path d="M125 260 C130 170 170 120 225 95 C190 140 150 170 135 210Z"/><path d="M118 260 C100 150 110 80 140 30 C135 100 140 170 130 260Z"/></g></svg>
+</div>
+<div id="app">
+<nav id="nav" class="glass" aria-label="Бөлімдер">
+ <div class="brand"><svg viewBox="0 0 48 48"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1677d6"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lgB)"/><path d="M24 9v14M24 23l-5 4M24 23l5 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M19 17c-5 1-9 8-9 15 0 5 2 7 5 7s6-3 6-8v-9M29 17c5 1 9 8 9 15 0 5-2 7-5 7s-6-3-6-8v-9" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2.2"/></svg><div><b>Адам биологиясы</b><span>7-сынып · §27</span></div></div>
+ <ul id="navlist"></ul>
+ <button id="navToggle" title="Мәзірді жию">⟨ Мәзірді жию</button>
+</nav>
+<div id="main">
+ <header id="top" class="glass">
+  <button class="tb" id="menuBtn" aria-label="Мәзір"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="crumb"><b id="secNo">01 / 17</b><span id="secName">Басты бет</span></div>
+  <button class="tb" id="bHome" title="Басты бетке оралу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Басты бет</span></button>
+  <button class="tb" id="bPrev" title="Алдыңғы бет (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span class="t">Алдыңғы</span></button>
+  <button class="tb" id="bNext" title="Келесі бет (→)"><span class="t">Келесі</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="tb" id="bPause" title="Анимацияны тоқтату (бос орын)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="t">Тоқтату</span></button>
+  <button class="tb mint on" id="bTeacher" title="Мұғалім режимі: анимация өздігінен келесі кезеңге өтпейді"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span class="t">Мұғалім режимі</span></button>
+  <button class="tb" id="bPanels" title="Ақпараттық панельдерді жасыру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16"/></svg><span class="t">Тек модель</span></button>
+  <button class="tb" id="bSound" title="Дыбысты қосу / өшіру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path id="sndWave" d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12" opacity=".25"/></svg></button>
+  <button class="tb" id="bFull" title="Толық экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </header>
+ <div id="stageArea">
+
+<!-- 01 -->
+<section class="sec" id="s-basty" data-n="1">
+ <div class="col l">
+  <div class="head glass"><span class="no">§27</span><h1>Адамның тыныс алу мүшелері</h1><p>Оттегінің адам ағзасындағы саяхатына бірге аттанайық!</p></div>
+  <div class="card glass"><div class="goal"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#1d8bea" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="none" stroke="#1d8bea" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#1d8bea"/></svg><div><h3>Сабақтың мақсаты</h3><p>Адамның тыныс алу мүшелерінің құрылыс ерекшеліктері мен қызметін зерттеу.</p></div></div></div>
+  <div class="card glass"><p>Тыныс алу жүйесі – ағзаға оттекті қабылдап, көмірқышқыл газын сыртқа шығаруды қамтамасыз ететін мүшелер жиынтығы.</p></div>
+ </div>
+ <div class="stage" data-3d="home"><span class="kind">3D модель · айналдыруға болады</span></div>
+ <div class="col r">
+  <div class="card glass"><h3>Бүгін не көреміз?</h3><ul class="facts mint"><li>Тыныс алу жолдары мен өкпенің құрылысын</li><li>Ауаның мұрыннан альвеолаға дейінгі жолын</li><li>Альвеолалардағы газ алмасуды</li><li>Дем алу мен дем шығарудың механизмін</li><li>Тыныс алудың реттелуін</li></ul></div>
+  <div class="card glass"><h3>Модельге қараңыз</h3><p>Өкпе баяу кеңейіп, кішірейеді. Көгілдір бөлшектер – мұрын арқылы енетін ауа.</p></div>
+ </div>
+ <div class="ctrl glass"><button class="btn big" id="startTrip">Саяхатты бастау <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="sep"></span><span class="note">Тышқанмен немесе саусақпен айналдырыңыз, дөңгелекпен жақындатыңыз.</span></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="s-qurylys" data-n="2">
+ <div class="col l">
+  <div class="head glass"><span class="no">02</span><h1>Тыныс алу жүйесінің құрылысы</h1><p>Оқулықтағы 76-суретке сәйкес 12 бөлік.</p></div>
+  <div class="card glass"><p>Тыныс алу жүйесі <b>тыныс алу жолдарынан</b> (мұрын қуысы, жұтқыншақ, көмей, кеңірдек, бронхылар) және <b>өкпеден</b> тұрады.</p><p class="note">Нөмірлі белгіні немесе атауды басыңыз: мүше жарықпен ерекшеленеді, камера жақындайды.</p></div>
+  <div class="card glass"><h3>Қабаттар</h3><div class="grp" style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn on" data-layer="ribs">Қабырғалар</button><button class="btn on" data-layer="muscles">Бұлшықеттер</button><button class="btn on" data-layer="shell">Дене қабаты</button><button class="btn on" data-layer="labels">Атаулар</button></div><label class="rng" style="margin-top:8px">Мөлдірлік <input type="range" min="0" max="100" value="35" data-opacity="shell"></label></div>
+ </div>
+ <div class="stage" data-3d="structure"><span class="kind">3D модель · 12 бөлік</span></div>
+ <div class="col r"><div class="card glass pinfo" id="partInfo"><h2>Мүшені таңдаңыз</h2><p>Модельдегі нөмірлі белгілердің бірін басыңыз. Мұнда мүшенің құрылысы мен қызметі көрсетіледі.</p></div>
+  <div class="card glass"><h3>Тізім</h3><div id="partList" style="display:flex;flex-wrap:wrap;gap:6px"></div></div></div>
+ <div class="ctrl glass"><button class="btn" id="partsReset">Барлығын көрсету</button><button class="btn" data-act="breath">Тыныс алу қозғалысы</button><span class="note">360° айналдыру · жақындату/алыстату · оң жақтағы құралдар</span></div>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="s-muryn" data-n="3">
+ <div class="col l">
+  <div class="head glass"><span class="no">03</span><h1>Мұрын қуысы</h1><p>Ауа ағзаға алғаш енетін бөлім.</p></div>
+  <div class="card glass"><ul class="facts"><li>Мұрын қуысы ауаны қабылдайды.</li><li>Ауаны шаң-тозаң мен микроағзалардан тазартады.</li><li>Қан капиллярлары арқылы ауаны жылытады.</li><li>Шырышты қабат ауаны ылғалдандырады.</li><li>Иіс сезу рецепторлары иісті қабылдайды.</li><li>Кірпікшелі эпителий бөгде бөлшектерді шығаруға көмектеседі.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="nose"><span class="kind">Анатомиялық қима · 2D анимация</span></div>
+ <div class="col r">
+  <div class="card glass pinfo" id="noseInfo"></div>
+  <div class="card glass"><h3>Ауыз қуысы</h3><p>Ауыз қуысы – тыныс алудың қосымша жолы. Ауыз арқылы алынған ауа мұрындағыдай жақсы тазармайды, жылынбайды және ылғалданбайды.</p></div>
+ </div>
+ <div class="ctrl glass"><span class="lab">Процесс:</span><div class="grp" id="noseModes"><button class="btn on" data-m="all">Жалпы көрініс</button><button class="btn" data-m="clean">Ауаның тазартылуы</button><button class="btn" data-m="warm">Ауаның жылынуы</button><button class="btn" data-m="wet">Ауаның ылғалдануы</button><button class="btn" data-m="smell">Иіс сезу</button></div><span class="sep"></span><button class="btn" id="noseMouth">Ауызбен тыныс алу</button></div>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="s-zhutqynshaq" data-n="4">
+ <div class="col l">
+  <div class="head glass"><span class="no">04</span><h1>Мұрын-жұтқыншақ және жұтқыншақ</h1></div>
+  <div class="card glass"><p><b>Жұтқыншақ</b> – тыныс алу және асқорыту жүйелерінің ортақ бөлімі. Жұтқыншақтан ауа көмейге, ал тағам өңешке бағытталады.</p></div>
+  <div class="card glass"><h3>Жұтқыншақтың бөлімдері</h3><ul class="facts"><li><b>Мұрын-жұтқыншақ</b> – мұрын қуысы жалғасатын жоғарғы бөлім.</li><li><b>Ауыз-жұтқыншақ</b> – ауыз қуысымен байланысатын ортаңғы бөлім.</li><li><b>Көмей-жұтқыншақ</b> – көмейге және өңешке ашылатын төменгі бөлім.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="pharynx"><span class="kind">Бас пен мойынның қимасы · 2D анимация</span></div>
+ <div class="col r">
+  <div class="card glass"><h3>Шартты белгілер</h3><p><span class="tag" style="background:rgba(47,155,255,.15);color:#0f6cc4">көгілдір</span> – ауаның жолы</p><p><span class="tag" style="background:rgba(255,157,77,.18);color:#b35a12">қызғылт сары</span> – тағамның жолы</p></div>
+  <div class="card glass pinfo" id="pharInfo"></div>
+ </div>
+ <div class="ctrl glass"><div class="grp" id="pharModes"><button class="btn on" data-m="air">Ауаның қозғалысы</button><button class="btn" data-m="food" style="--c:#ff9d4d">Тағамның қозғалысы</button><button class="btn" data-m="both">Екеуін салыстыру</button></div></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="s-komei" data-n="5">
+ <div class="col l">
+  <div class="head glass"><span class="no">05</span><h1>Көмей</h1><p>Жұтқыншақ пен кеңірдектің арасындағы шеміршекті түтік.</p></div>
+  <div class="card glass"><h3>Бөліктері</h3><ul class="facts"><li>Көмей шеміршектері</li><li>Көмей қақпашығы</li><li>Дауыс байламдары</li><li>Кеңірдекке өтетін жол</li></ul></div>
+  <div class="card glass"><h3>Қызметтері</h3><ul class="facts mint"><li>Ауаны кеңірдекке өткізеді.</li><li>Дауыс түзілуіне қатысады.</li><li>Тағамның тыныс алу жолына түсуінен қорғайды.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="larynx"><span class="kind">3D модель · көмей</span></div>
+ <div class="col r"><div class="card glass pinfo" id="larInfo"></div><div class="card glass"><h3>Жоғарыдан көрініс</h3><div style="position:relative;height:170px"><svg id="glottis" viewBox="0 0 200 160" style="width:100%;height:100%"></svg></div><p class="note">Дауыс саңылауы: дауыс байламдарының арасы.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="larModes"><button class="btn on" data-m="breath">Тыныс алу</button><button class="btn" data-m="swallow">Жұтыну</button><button class="btn" data-m="voice">Дыбыс шығару</button></div><span class="sep"></span><button class="btn" data-act="lar-cut">Шеміршекті мөлдір ету</button></div>
+</section>
+
+<!-- 06 -->
+<section class="sec" id="s-kenirdek" data-n="6">
+ <div class="col l">
+  <div class="head glass"><span class="no">06</span><h1>Кеңірдек</h1></div>
+  <div class="card glass"><ul class="facts"><li>Кеңірдек – көмейдің жалғасы.</li><li>Өңештің алдында орналасады.</li><li>Жартылай шеміршекті сақиналардан тұрады.</li><li>Шеміршекті сақиналар кеңірдектің қабысып қалмауына көмектеседі.</li><li>Ауаны бронхыларға өткізеді.</li><li>Төменгі жағында екі негізгі бронхыға тармақталады.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="trachea"><span class="kind">3D модель · кеңірдек</span></div>
+ <div class="col r"><div class="card glass pinfo" id="trInfo"></div></div>
+ <div class="ctrl glass"><div class="grp" id="trModes"><button class="btn on" data-m="out">Сыртқы құрылысы</button><button class="btn" data-m="in">Ішіне кіру</button><button class="btn" data-m="rings">Шеміршекті сақиналар</button><button class="btn" data-m="cilia">Кірпікшелі эпителий</button></div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" id="s-bronkh" data-n="7">
+ <div class="col l">
+  <div class="head glass"><span class="no">07</span><h1>Бронхылар мен бронхиолалар</h1></div>
+  <div class="card glass"><ul class="facts"><li>Бронхылар ауаны өкпеге жеткізеді.</li><li>Өкпенің ішінде бірнеше рет тармақталады.</li><li>Ұсақ бронхылар бронхиолаларға жалғасады.</li><li>Бронхиолалар арқылы ауа альвеолаларға жеткізіледі.</li></ul></div>
+  <div class="card glass"><h3>Тармақталу деңгейі</h3><div id="brLevels" class="note"></div></div>
+ </div>
+ <div class="stage" data-3d="bronchi"><span class="kind">3D модель · бронхы ағашы</span></div>
+ <div class="col r"><div class="card glass pinfo" id="brInfo"><h2>Бронхы ағашы</h2><p>Кеңірдек екі негізгі бронхыға бөлінеді. Оң жақ бронхы қысқалау әрі тігірек, сол жақ бронхы ұзынырақ. Әр тармақ қайта-қайта екіге бөлініп, ағаш тәрізді жүйе түзеді.</p></div></div>
+ <div class="ctrl glass"><div class="grp"><button class="btn" id="brGrow">Тармақталуды көрсету</button><button class="btn on" id="brFlow">Ауа ағыны</button><button class="btn" id="brExplore">Бронхы ағашын зерттеу</button><button class="btn" id="brLung">Өкпені жасыру</button></div><label class="rng">Өкпенің мөлдірлігі <input type="range" min="0" max="100" value="25" data-opacity="lungs"></label></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" id="s-okpe" data-n="8">
+ <div class="col l">
+  <div class="head glass"><span class="no">08</span><h1>Өкпенің құрылысы</h1></div>
+  <div class="card glass"><ul class="facts"><li>Өкпе – кеуде қуысында орналасқан жұп мүше.</li><li>Оң жақ өкпе <b>үш</b> бөліктен тұрады.</li><li>Сол жақ өкпе <b>екі</b> бөліктен тұрады.</li><li>Сол жақ өкпе жүрекке байланысты кішілеу: оның алдыңғы шетінде жүрек орналасатын ойық бар.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="lungs"><span class="kind">3D модель · өкпе</span></div>
+ <div class="col r"><div class="card glass pinfo" id="lgInfo"></div><div class="card glass"><h3>Бөліктердің түсі</h3><p><span class="tag" style="background:#fbd0d6;color:#8a2a3a">жоғарғы</span> <span class="tag" style="background:#fde0c8;color:#8a4a1a">ортаңғы</span> <span class="tag" style="background:#e9c6ee;color:#6b2a7a">төменгі</span></p><p class="note">Ортаңғы бөлік тек оң жақ өкпеде болады.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="lgModes"><button class="btn" data-m="right">Оң жақ өкпе</button><button class="btn" data-m="left">Сол жақ өкпе</button><button class="btn" data-m="inner">Ішкі құрылыс</button><button class="btn" data-m="heart">Жүректің орналасуы</button></div><label class="rng">Мөлдірлік <input type="range" min="0" max="100" value="0" data-opacity="lungs"></label></div>
+</section>
+
+<!-- 09 -->
+<section class="sec" id="s-alveola" data-n="9">
+ <div class="col l">
+  <div class="head glass"><span class="no">09</span><h1>Альвеолалар және газ алмасу</h1></div>
+  <div class="card glass"><p>Альвеолалардың қабырғасы жұқа және олар қылтамырлар торымен қоршалған. Осы құрылыс газ алмасуға мүмкіндік береді.</p><p>Альвеолалардың көп болуы өкпенің газ алмасу бетінің ауданын арттырады.</p></div>
+  <div class="card glass"><h3>Шартты белгілер</h3><p><span class="tag" style="background:rgba(47,155,255,.15);color:#0f6cc4">O₂</span> оттек – альвеоладан қанға</p><p><span class="tag v">CO₂</span> көмірқышқыл газы – қаннан альвеолаға</p><p><span class="tag" style="background:#f6c9cf;color:#8f1d2c">ашық қызыл</span> оттекке қаныққан қан</p><p><span class="tag" style="background:#d9a3ab;color:#4a0b16">қою қызыл</span> оттегі аз қан</p></div>
+ </div>
+ <div class="stage" data-2d="alv"><span class="kind">Микроскопиялық деңгей · 2D анимация</span></div>
+ <div class="col r"><div class="card glass pinfo" id="alvInfo"></div><div class="card glass"><h3>Камера</h3><div id="alvZoom" class="route"></div></div></div>
+ <div class="ctrl glass"><div class="grp" id="alvModes"><button class="btn" data-m="o2">Оттектің қанға өтуі</button><button class="btn v" data-m="co2">Көмірқышқыл газының бөлінуі</button><button class="btn m on" data-m="full">Толық газ алмасу</button></div><label class="rng">Жылдамдық <input type="range" min="10" max="150" value="70" id="alvSpeed"><span id="alvSpV">0.7x</span></label></div>
+</section>
+
+<!-- 10 -->
+<section class="sec" id="s-sayakhat" data-n="10">
+ <div class="col l">
+  <div class="head glass"><span class="no">10</span><h1>Оттегінің саяхаты</h1><p>Сіз – ауадағы оттек молекуласысыз.</p></div>
+  <div class="card glass pinfo" id="jInfo"></div>
+ </div>
+ <div class="stage" data-2d="journey"><span class="kind">Кинематографиялық 2D анимация · камера молекуланың соңынан жүреді</span><div class="cap" id="jCap"></div></div>
+ <div class="col r"><div class="card glass"><h3>Режим</h3><div class="grp" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn on" id="jAuto">Автоматты</button><button class="btn" id="jManual">Мұғалім басқарады</button></div><p class="note" style="margin-top:8px">Мұғалім режимінде молекула әр мүшеде тоқтап, «Келесі кезең» батырмасын күтеді.</p></div><div class="card glass"><h3>Жылдамдық</h3><div class="grp" style="display:flex;gap:6px;flex-wrap:wrap" id="jSpd"><button class="btn" data-s=".5">0.5x</button><button class="btn on" data-s="1">1x</button><button class="btn" data-s="1.5">1.5x</button></div></div></div>
+ <div class="ctrl glass" style="flex-direction:column;align-items:stretch"><div class="grp"><button class="btn on" id="jStart">Бастау</button><button class="btn" id="jStop">Тоқтату</button><button class="btn" id="jCont">Жалғастыру</button><button class="btn" id="jPrev">Алдыңғы кезең</button><button class="btn" id="jNext">Келесі кезең</button><button class="btn" id="jRe">Қайта бастау</button><div class="prog"><i id="jProg"></i></div></div><div class="route" id="jRoute"></div></div>
+</section>
+
+<!-- 11 -->
+<section class="sec" id="s-dem-alu" data-n="11">
+ <div class="col l">
+  <div class="head glass"><span class="no">11</span><h1>Дем алу механизмі</h1><p>Инспирация – белсенді процесс.</p></div>
+  <div class="card glass"><ol class="steps" id="inSteps"><li>Қабырғааралық бұлшықеттер жиырылады.</li><li>Қабырғалар жоғары және сыртқа қарай көтеріледі.</li><li>Көкет жиырылып, жазылады және төмен түседі.</li><li>Кеуде қуысының көлемі ұлғаяды.</li><li>Өкпе кеңейіп, ішіндегі ауа қысымы төмендейді.</li><li>Сыртқы ауа өкпеге енеді.</li></ol></div>
+ </div>
+ <div class="stage" data-3d="inhale"><span class="kind">3D модель · кеуде қуысы</span><div class="cap" id="inCap"></div></div>
+ <div class="col r">
+  <div class="card glass"><h3>Көрсеткіштер</h3><div class="meter"><div class="t">Кеуде қуысының көлемі <em id="inV">—</em></div><div class="bar"><i id="inVb"></i></div></div><div class="meter v"><div class="t">Өкпе ішіндегі қысым <em id="inP">—</em></div><div class="bar"><i id="inPb"></i></div></div></div>
+  <div class="card glass"><h3>Шприц мысалы</h3><p>Поршень тартылғанда шприцтің ішкі көлемі артады, ішіндегі қысым төмендейді де, ауа ішке кіреді.</p><button class="btn" id="syrBtn">Шприц мысалын көру</button></div>
+ </div>
+ <div class="ctrl glass"><button class="btn on" id="inPlay">Ойнату</button><button class="btn" id="inPrev">Алдыңғы кезең</button><button class="btn" id="inNext">Келесі кезең</button><button class="btn" id="inReset">Басынан</button><span class="sep"></span><span class="note">Кезеңді тізімнен басып та таңдауға болады.</span></div>
+ <div class="modal" id="syrModal"><div class="box glass"><button class="btn x" id="syrX">Жабу</button><h2>Шприц және дем алу</h2><svg id="syrSvg" viewBox="0 0 820 300" style="width:100%;height:auto"></svg><p id="syrTxt" style="font-size:18px;margin:6px 0 0"></p><div style="display:flex;gap:8px;margin-top:8px"><button class="btn on" id="syrPlay">Поршеньді тарту</button></div></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" id="s-dem-shygaru" data-n="12">
+ <div class="col l">
+  <div class="head glass"><span class="no">12</span><h1>Дем шығару механизмі</h1><p>Қалыпты дем шығару – бұлшықеттердің босаңсуы.</p></div>
+  <div class="card glass"><ol class="steps ex" id="exSteps"><li>Қабырғааралық бұлшықеттер босаңсиды.</li><li>Қабырғалар төмен және ішке қарай қозғалады.</li><li>Көкет босаңсып, күмбез тәрізді пішінге келеді және жоғары көтеріледі.</li><li>Кеуде қуысының көлемі кішірейеді.</li><li>Өкпенің көлемі азайып, ішкі ауа қысымы артады.</li><li>Ауа өкпеден сыртқа шығады.</li></ol></div>
+ </div>
+ <div class="stage" data-3d="exhale"><span class="kind">3D модель · кеуде қуысы</span><div class="cap" id="exCap"></div></div>
+ <div class="col r">
+  <div class="card glass"><h3>Көрсеткіштер</h3><div class="meter"><div class="t">Кеуде қуысының көлемі <em id="exV">—</em></div><div class="bar"><i id="exVb"></i></div></div><div class="meter v"><div class="t">Өкпе ішіндегі қысым <em id="exP">—</em></div><div class="bar"><i id="exPb"></i></div></div></div>
+  <div class="card glass"><h3>Шығатын ауа</h3><p>Күлгін бөлшектер – альвеолалардан шыққан, көмірқышқыл газы көп ауа. Ол бронхылар, кеңірдек, көмей, жұтқыншақ және мұрын қуысы арқылы сыртқа шығады.</p></div>
+ </div>
+ <div class="ctrl glass"><button class="btn v on" id="exPlay">Ойнату</button><button class="btn" id="exPrev">Алдыңғы кезең</button><button class="btn" id="exNext">Келесі кезең</button><button class="btn" id="exReset">Басынан</button></div>
+</section>
+
+<!-- 13 -->
+<section class="sec" id="s-tsikl" data-n="13">
+ <div class="col l">
+  <div class="head glass"><span class="no">13</span><h1>Тыныс алудың толық циклі</h1></div>
+  <div class="card glass"><h3>Қазіргі кезең</h3><div class="big-n" id="cyPh" style="font-size:clamp(22px,1.8vw,32px)">Дем алу</div><p id="cyTx" style="margin-top:6px"></p></div>
+  <div class="card glass"><h3>Газ алмасу үздіксіз жүреді</h3><p>Альвеолаларда газ алмасу тек дем алған сәтте ғана емес, үнемі жүреді: дем шығарғаннан кейін де өкпеде ауа қалады, ал қан қылтамырлар арқылы тоқтамай ағады.</p></div>
+ </div>
+ <div class="stage" data-3d="cycle"><span class="kind">3D модель · толық цикл</span><div class="inset" id="cyInset" style="right:12px;bottom:12px;width:min(190px,24%);aspect-ratio:1;display:none"><canvas></canvas></div></div>
+ <div class="col r"><div class="card glass"><h3>Көрсету</h3><div style="display:flex;flex-wrap:wrap;gap:6px" id="cyTog"><button class="btn on" data-t="gas">Газ алмасуды көрсету</button><button class="btn on" data-t="ribs">Қабырғаларды көрсету</button><button class="btn on" data-t="muscles">Бұлшықеттерді көрсету</button><button class="btn on" data-t="air">Ауа бөлшектерін көрсету</button></div></div><div class="card glass"><h3>Өкпе көлемінің өзгеруі</h3><div class="chart"><canvas id="cyChart"></canvas></div><p class="note">График пен модель бір уақыт шкаласымен қозғалады.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="cyModes"><button class="btn" data-m="in">Дем алу</button><button class="btn v" data-m="ex">Дем шығару</button><button class="btn m on" data-m="auto">Автоматты цикл</button><button class="btn" data-m="slow">Баяу көрсету</button></div><span class="sep"></span><span class="lab">Жылдамдық:</span><div class="grp" id="cySpd"><button class="btn" data-s=".25">0.25x</button><button class="btn" data-s=".5">0.5x</button><button class="btn on" data-s="1">1x</button><button class="btn" data-s="2">2x</button></div></div>
+</section>
+
+<!-- 14 -->
+<section class="sec" id="s-rettelu" data-n="14">
+ <div class="col l">
+  <div class="head glass"><span class="no">14</span><h1>Тыныс алудың реттелуі</h1></div>
+  <div class="card glass"><ul class="facts"><li>Тыныс алу жүйкелік-гуморальдық жолмен реттеледі.</li><li>Тыныс алу орталығы сопақша мида орналасқан.</li><li>Ми дем алу мен дем шығаруды реттейді.</li><li>Қанда көмірқышқыл газының мөлшері артқанда тыныс алу орталығының белсенділігі өзгереді.</li><li>Жүйке импульстері көкет пен қабырғааралық бұлшықеттерге беріледі.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="reg"><span class="kind">Жеңілдетілген оқу моделі · 2D анимация</span><div class="cap" id="regCap"></div></div>
+ <div class="col r"><div class="card glass"><h3>Көрсеткіштер</h3><div class="meter v"><div class="t">Қандағы CO₂ <em id="regC">қалыпты</em></div><div class="bar"><i id="regCb"></i></div></div><div class="meter m"><div class="t">Тыныс алу орталығының белсенділігі</div><div class="bar"><i id="regAb"></i></div></div><p style="margin-top:10px">Тыныс алу жиілігі: <b id="regR" class="big-n" style="font-size:30px">17</b> рет/мин</p><p class="note">Сандар – шартты оқу моделі.</p></div></div>
+ <div class="ctrl glass"><button class="btn big" id="regGo" style="min-height:46px;font-size:16px">CO₂ мөлшерін арттыру</button><button class="btn" id="regReset">Қалыпқа келтіру</button><span class="note">Анимация: CO₂ артады → орталық белсендіреді → импульстер → тыныс жиілейді → CO₂ қалыпқа келеді.</span></div>
+</section>
+
+<!-- 15 -->
+<section class="sec" id="s-reflex" data-n="15">
+ <div class="col l">
+  <div class="head glass"><span class="no">15</span><h1>Қорғаныш рефлекстері</h1></div>
+  <div class="card glass"><p>Тыныс алу жолдарына бөгде бөлшектер түскенде ағза оларды рефлекс арқылы күшпен сыртқа шығарады.</p></div>
+  <div class="card glass"><h3>Кезеңдер</h3><ol class="steps" id="rfSteps"></ol></div>
+ </div>
+ <div class="stage" data-2d="reflex"><span class="kind">Анатомиялық қима · 2D анимация</span><div class="cap" id="rfCap"></div></div>
+ <div class="col r"><div class="card glass pinfo" id="rfInfo"></div></div>
+ <div class="ctrl glass"><div class="grp" id="rfModes"><button class="btn on" data-m="sneeze">Түшкіру</button><button class="btn" data-m="cough">Жөтелу</button></div><span class="sep"></span><button class="btn" id="rfRun">Қайта көрсету</button><button class="btn" id="rfSlow">Баяу режим</button></div>
+</section>
+
+<!-- 16 -->
+<section class="sec" id="s-zhiilik" data-n="16">
+ <div class="col l">
+  <div class="head glass"><span class="no">16</span><h1>Тыныс алу жиілігі</h1></div>
+  <div class="card glass"><ul class="facts"><li>Дене белсенділігі артқанда ағзаға оттек көбірек қажет болады.</li><li>Бұлшықеттердің энергияға қажеттілігі артады.</li><li>Көмірқышқыл газы көбірек түзіледі.</li><li>Тыныс алу жиілігі мен тереңдігі өзгереді.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="runner"><span class="kind">3D кейіпкер</span></div>
+ <div class="col r"><div class="card glass"><h3>Тыныс алу жиілігі</h3><div class="big-n"><span id="fqN">16–18</span> <span style="font-size:.45em;color:var(--ink2)">рет/мин</span></div><div class="meter"><div class="t">Тереңдігі</div><div class="bar"><i id="fqD"></i></div></div><div class="meter m"><div class="t">Оттекке қажеттілік</div><div class="bar"><i id="fqO"></i></div></div><div class="meter v"><div class="t">Түзілетін CO₂</div><div class="bar"><i id="fqC"></i></div></div><p class="note" id="fqNote">Тыныштық күйі: оқулық бойынша минутына 16–18 рет.</p></div><div class="card glass"><h3>Тыныс алу графигі</h3><div class="chart"><canvas id="fqChart"></canvas></div></div></div>
+ <div class="ctrl glass"><div class="grp" id="fqModes"><button class="btn on" data-m="rest">Тыныштық күйі</button><button class="btn" data-m="walk">Жаяу жүру</button><button class="btn" data-m="run">Жүгіру</button></div><span class="note">* Жаяу жүру мен жүгіру кезіндегі сандар – нақты медициналық өлшем емес, шартты анимациялық модель.</span></div>
+</section>
+
+<!-- 17 -->
+<section class="sec" id="s-qorytyndy" data-n="17">
+ <div class="col l">
+  <div class="head glass"><span class="no">17</span><h1>Қорытынды</h1></div>
+  <div class="card glass"><p class="final">Тыныс алу – ағзаның тіршілігін қамтамасыз ететін үздіксіз процесс.</p></div>
+ </div>
+ <div class="stage" data-3d="summary"><span class="kind">3D модель</span>
+  <div class="statement" style="left:3%;top:6%"><b>1</b>Тыныс алу жолдары ауаны өкпеге жеткізеді.</div>
+  <div class="statement" style="right:9%;top:6%"><b>2</b>Мұрын қуысында ауа тазарады, жылынады және ылғалданады.</div>
+  <div class="statement" style="left:3%;top:42%"><b>3</b>Альвеолаларда газ алмасу жүреді.</div>
+  <div class="statement" style="right:9%;top:42%"><b>4</b>Көкет пен қабырғааралық бұлшықеттер тыныс алу қозғалыстарын қамтамасыз етеді.</div>
+  <div class="statement" style="left:34%;bottom:4%"><b>5</b>Тыныс алу орталығы тыныс алу процесін реттейді.</div>
+ </div>
+ <div class="col r"><div class="card glass"><h3>Негізгі тұжырымдар</h3><ol class="steps" id="smSteps"><li>Тыныс алу жолдары</li><li>Мұрын қуысы</li><li>Альвеолалар</li><li>Тыныс алу қозғалыстары</li><li>Тыныс алу орталығы</li></ol></div></div>
+ <div class="ctrl glass"><button class="btn big" id="smReplay">Толық процесті қайта көру</button><button class="btn" id="smHome">Басты бетке оралу</button></div>
+</section>
+
+ </div>
+</div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>if(!window.THREE||!THREE.OrbitControls){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"><\/script>')}</script>
+<script>
+/* ===== core: navigation, global controls, sound, helpers ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+/* polyline helper: arc-length parametrised path */
+function Poly(pts){const L=[0];for(let i=1;i<pts.length;i++){const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];L.push(L[i-1]+Math.hypot(dx,dy))}const tot=L[L.length-1];
+ return{pts,len:tot,at(s){s=clamp(s)*tot;let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/((L[i]-L[i-1])||1);return[lerp(pts[i-1][0],pts[i][0],t),lerp(pts[i-1][1],pts[i][1],t)]},
+ dir(s){const a=this.at(s-.004),b=this.at(s+.004);const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]},
+ sOf(i){return L[i]/tot}}}
+
+const SECTIONS=[
+ ['basty','Басты бет'],['qurylys','Тыныс алу жүйесінің құрылысы'],['muryn','Мұрын қуысы'],['zhutqynshaq','Мұрын-жұтқыншақ және жұтқыншақ'],['komei','Көмей'],['kenirdek','Кеңірдек'],['bronkh','Бронхылар мен бронхиолалар'],['okpe','Өкпенің құрылысы'],['alveola','Альвеолалар және газ алмасу'],['sayakhat','Оттегінің саяхаты'],['dem-alu','Дем алу механизмі'],['dem-shygaru','Дем шығару механизмі'],['tsikl','Тыныс алудың толық циклі'],['rettelu','Тыныс алудың реттелуі'],['reflex','Қорғаныш рефлекстері'],['zhiilik','Тыныс алу жиілігі'],['qorytyndy','Қорытынды']];
+
+const App={cur:-1,paused:false,teacher:true,sound:false,flow:0,mods:{},t:0,
+ reg(id,mod){this.mods[id]=mod},
+ go(i,opts={}){i=clamp(i,0,SECTIONS.length-1);if(i===this.cur)return;const prev=this.cur;const old=prev>=0?$('#s-'+SECTIONS[prev][0]):null;
+  if(old){old.classList.remove('on');old.classList.toggle('back',i>prev);const m=this.mods[SECTIONS[prev][0]];m&&m.leave&&m.leave()}
+  this.cur=i;const id=SECTIONS[i][0],sec=$('#s-'+id);sec.classList.remove('back');sec.classList.add('on');
+  $$('#navlist button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  $('#navlist button.on')?.scrollIntoView({block:'nearest'});
+  $('#secNo').textContent=String(i+1).padStart(2,'0')+' / '+SECTIONS.length;$('#secName').textContent=SECTIONS[i][1];
+  document.title=SECTIONS[i][1]+' · Тыныс алу мүшелері';
+  if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}}
+  const m=this.mods[id];if(m){if(!m._init&&m.init){m.init(sec);m._init=true}m.enter&&m.enter(sec,opts)}
+  document.body.classList.remove('navopen');this.flow=0;
+ }};
+
+/* nav list */
+$('#navlist').innerHTML=SECTIONS.map((s,i)=>`<li><button data-i="${i}" title="${s[1]}"><i>${String(i+1).padStart(2,'0')}</i><span>${s[1]}</span></button></li>`).join('');
+$('#navlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)App.go(+b.dataset.i)});
+$('#navToggle').onclick=()=>{document.body.classList.toggle('navmin');$('#navToggle').textContent=document.body.classList.contains('navmin')?'⟩':'⟨ Мәзірді жию';setTimeout(()=>window.dispatchEvent(new Event('resize')),380)};
+$('#menuBtn').onclick=()=>document.body.classList.toggle('navopen');
+$('#bHome').onclick=()=>App.go(0);
+$('#bPrev').onclick=()=>App.go(App.cur-1);
+$('#bNext').onclick=()=>App.go(App.cur+1);
+function setPaused(p){App.paused=p;const b=$('#bPause');b.classList.toggle('on',p);b.querySelector('.t').textContent=p?'Жалғастыру':'Тоқтату';b.querySelector('svg').innerHTML=p?'<path d="M7 5l12 7-12 7z"/>':'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'}
+$('#bPause').onclick=()=>setPaused(!App.paused);
+$('#bTeacher').onclick=()=>{App.teacher=!App.teacher;$('#bTeacher').classList.toggle('on',App.teacher);const m=App.mods[SECTIONS[App.cur][0]];m&&m.teacher&&m.teacher(App.teacher)};
+$('#bPanels').onclick=()=>{document.body.classList.toggle('pres');$('#bPanels').classList.toggle('on');setTimeout(()=>window.dispatchEvent(new Event('resize')),60)};
+$('#bFull').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){document.body.classList.toggle('pres');$('#bPanels').classList.toggle('on')}};
+document.addEventListener('fullscreenchange',()=>{$('#bFull').classList.toggle('on',!!document.fullscreenElement);setTimeout(()=>window.dispatchEvent(new Event('resize')),100)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key==='PageDown')App.go(App.cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')App.go(App.cur-1);else if(e.key===' '){e.preventDefault();setPaused(!App.paused)}else if(e.key==='f'||e.key==='F')$('#bFull').click();else if(e.key==='Escape')document.body.classList.remove('navopen')});
+addEventListener('hashchange',()=>{const i=SECTIONS.findIndex(s=>'#'+s[0]===location.hash);if(i>=0)App.go(i)});
+
+/* ===== sound: synthesised breathing + soft clicks (Web Audio) ===== */
+const Snd={ctx:null,g:null,f:null,
+ start(){try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();const ctx=this.ctx,n=ctx.sampleRate*2,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=p*.97+(Math.random()*2-1)*.03;d[i]=p*6}
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;this.f=ctx.createBiquadFilter();this.f.type='bandpass';this.f.frequency.value=700;this.f.Q.value=.6;this.g=ctx.createGain();this.g.gain.value=0;src.connect(this.f).connect(this.g).connect(ctx.destination);src.start();return true}catch(e){return false}},
+ tick(){if(!this.ctx||!App.sound)return;const v=App.paused?0:Math.min(.5,Math.abs(App.flow)*.9);this.g.gain.setTargetAtTime(v,this.ctx.currentTime,.08);this.f.frequency.setTargetAtTime(App.flow>0?650:950,this.ctx.currentTime,.1)},
+ click(){if(!this.ctx||!App.sound)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=880;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+.12);o.connect(g).connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+.13)}};
+$('#bSound').onclick=()=>{if(!Snd.ctx&&!Snd.start()){$('#bSound').title='Бұл браузерде дыбыс қолжетімсіз';return}App.sound=!App.sound;if(Snd.ctx.state==='suspended')Snd.ctx.resume();$('#bSound').classList.toggle('on',App.sound);$('#sndWave').setAttribute('opacity',App.sound?1:.25);if(!App.sound)Snd.g.gain.value=0};
+document.addEventListener('click',e=>{if(e.target.closest('.btn,.tb,#navlist button'))Snd.click()});
+
+/* button-group helper: one active in a group */
+function group(sel,fn){const box=$(sel);if(!box)return;box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!box.contains(b))return;$$('button',box).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.m??b.dataset.s,b)})}
+function setGroup(sel,val,key='m'){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset[key]==val))}
+
+/* canvas helper sized to CSS box at DPR */
+function fitCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}}
+
+/* rolling chart of a 0..1 signal */
+function Chart(canvas,opts={}){const hist=[];return{push(v,t){hist.push([t,v]);while(hist.length&&t-hist[0][0]>(opts.span||12))hist.shift()},
+ draw(){if(!canvas.offsetParent)return;const{x,w,h}=fitCanvas(canvas);x.clearRect(0,0,w,h);const span=opts.span||12,pad=6;
+  x.strokeStyle='rgba(17,49,74,.1)';x.lineWidth=1;for(let i=0;i<=4;i++){const y=pad+(h-2*pad)*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}
+  if(hist.length<2)return;const t1=hist[hist.length-1][0];const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(29,139,234,.35)');g.addColorStop(1,'rgba(29,139,234,0)');
+  x.beginPath();hist.forEach(([t,v],i)=>{const px=w-(t1-t)/span*w,py=h-pad-v*(h-2*pad);i?x.lineTo(px,py):x.moveTo(px,py)});const lastX=w;x.lineTo(lastX,h);x.lineTo(w-(t1-hist[0][0])/span*w,h);x.closePath();x.fillStyle=g;x.fill();
+  x.beginPath();hist.forEach(([t,v],i)=>{const px=w-(t1-t)/span*w,py=h-pad-v*(h-2*pad);i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle='#1d8bea';x.lineWidth=2.5;x.stroke();
+  const v=hist[hist.length-1][1];x.fillStyle='#fff';x.strokeStyle='#1d8bea';x.lineWidth=3;x.beginPath();x.arc(w-4,h-pad-v*(h-2*pad),5,0,7);x.fill();x.stroke();
+  x.fillStyle='#6b8399';x.font='600 11px Nunito,sans-serif';x.fillText(opts.top||'көлем ↑',6,14)}}}
+
+/* main loop */
+let _last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-_last)/1000);_last=now;
+ const id=App.cur>=0?SECTIONS[App.cur][0]:null,m=id&&App.mods[id];
+ if(!App.paused){App.t+=dt;m&&m.update&&m.update(dt)}
+ m&&m.frame&&m.frame(dt);
+ if(typeof W3!=='undefined'&&W3.active)W3.render(dt);
+ Snd.tick();requestAnimationFrame(loop)}
+
+/* ===== W3: one WebGL renderer shared by every 3D section; procedural anatomy ===== */
+const W3=(()=>{
+const T=window.THREE;const api={active:false,ok:false};
+function hasGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
+if(!T||!hasGL()){api.ok=false;return api}
+api.ok=true;if(T.ColorManagement)T.ColorManagement.legacyMode=false;
+let renderer,camera,controls,pmrem,envTex;const worlds={};let world=null,host=null,lblBox=null,lblSvg=null,labels=[],showLabels=true;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+/* ---------- textures ---------- */
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t}
+const R=rng(7);
+const texLung=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const r=1+R()*5;x.fillStyle=`rgba(${150+R()*60|0},${60+R()*40|0},${80+R()*40|0},${.05+R()*.09})`;x.beginPath();x.arc(R()*w,R()*h,r,0,7);x.fill()}x.strokeStyle='rgba(140,60,80,.10)';for(let i=0;i<260;i++){x.lineWidth=.6+R();x.beginPath();let px=R()*w,py=R()*h;x.moveTo(px,py);for(let k=0;k<4;k++){px+=R()*30-15;py+=R()*30-15;x.lineTo(px,py)}x.stroke()}});
+const texMuscle=canvasTex(256,64,(x,w,h)=>{x.fillStyle='#d4565a';x.fillRect(0,0,w,h);for(let i=-h;i<w;i+=5){x.strokeStyle=i%10?'rgba(255,200,200,.35)':'rgba(120,20,30,.35)';x.lineWidth=2;x.beginPath();x.moveTo(i,0);x.lineTo(i+h*.8,h);x.stroke()}});
+const texRing=canvasTex(128,32,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff');g.addColorStop(.5,'#e8f0f7');g.addColorStop(1,'#cddbe8');x.fillStyle=g;x.fillRect(0,0,w,h)});
+function spriteTex(col){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#fff');g.addColorStop(.45,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)}
+const sprite=spriteTex();
+/* ---------- materials ---------- */
+function organ(color,o={}){return new T.MeshPhysicalMaterial(Object.assign({color,roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.4,envMapIntensity:.55,transparent:true,opacity:1,emissive:new T.Color(0),emissiveIntensity:1},o))}
+function glassMat(color='#9fd2ff',op=.35){return new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:new T.Color(color)},uO:{value:op},uG:{value:0}},
+ vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:'uniform vec3 uC;uniform float uO;uniform float uG;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.3);vec3 c=mix(uC,vec3(1.),f*.55)+uG*vec3(.1,.35,.6);gl_FragColor=vec4(c,(0.05+f*.85+uG*.2)*uO);}'})}
+/* ---------- geometry helpers ---------- */
+function mergeGeos(list){let nv=0,ni=0;list.forEach(g=>{nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=new Uint32Array(ni);let ov=0,oi=0;
+ list.forEach(g=>{const p=g.attributes.position.array,n=g.attributes.normal.array;P.set(p,ov*3);N.set(n,ov*3);if(g.index){const id=g.index.array;for(let k=0;k<id.length;k++)I[oi+k]=id[k]+ov;oi+=id.length}else{for(let k=0;k<g.attributes.position.count;k++)I[oi+k]=ov+k;oi+=g.attributes.position.count}ov+=g.attributes.position.count});
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setIndex(new T.BufferAttribute(I,1));return G}
+function segGeo(a,b,ra,rb,rad=10){const d=b.clone().sub(a),L=d.length();const g=new T.CylinderGeometry(rb,ra,L,rad,1,true);g.translate(0,L/2,0);const q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize());g.applyQuaternion(q);g.translate(a.x,a.y,a.z);return g}
+/* tube along a planar (YZ) centre line with elliptical, varying section; side axis = X */
+function varTube(pts,segs,rad,rfn,u0=0,u1=1){const cur=new T.CatmullRomCurve3(pts);const pos=[],nor=[],uv=[],idx=[];const side=V(1,0,0);
+ for(let i=0;i<=segs;i++){const u=lerp(u0,u1,i/segs);const p=cur.getPointAt(u),t=cur.getTangentAt(u);const n=new T.Vector3().crossVectors(t,side).normalize();const[ra,rb]=rfn(u);
+  for(let j=0;j<=rad;j++){const a=j/rad*Math.PI*2,c=Math.cos(a),s=Math.sin(a);pos.push(p.x+side.x*s*rb+n.x*c*ra,p.y+side.y*s*rb+n.y*c*ra,p.z+side.z*s*rb+n.z*c*ra);const nn=n.clone().multiplyScalar(c/ra).add(side.clone().multiplyScalar(s/rb)).normalize();nor.push(nn.x,nn.y,nn.z);uv.push(j/rad,i/segs)}}
+ for(let i=0;i<segs;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.userData.curve=cur;return g}
+/* ---------- lung ---------- */
+const LC={'-1':V(-.74,.1,0),'1':V(.74,.1,0)};
+function lungGeo(side){const g=new T.SphereGeometry(1,96,72);const p=g.attributes.position,col=[];const lobe=new Float32Array(p.count);const fis=new Float32Array(p.count);
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);let X=x*.54,Y=y*1.12,Z=z*.7;
+  if(y>0){const k=1-.55*Math.pow(y,2.1);X*=k;Z*=k}
+  const med=-side;let xm=X*med;if(xm>.2)xm=.2+(xm-.2)*.32;X=xm*med;
+  if(Z<-.32){X*=1-(-Z-.32)*.15}
+  const h2=(X/.54)**2+(Z/.7)**2,lim=-.98+.34*Math.max(0,1-h2);if(Y<lim)Y=lim+(Y-lim)*.12;
+  if(side===1){X*=.9;const f=smooth(-.05,.45,Z)*smooth(.45,-.35,Y)*smooth(-.3,.2,xm);X+=side*.32*f;Z-=.12*f}
+  const w=1+.012*Math.sin(x*9+y*5)+.01*Math.sin(z*11-y*7);X*=w;Y*=w;Z*=w;p.setXYZ(i,X,Y,Z);
+  const yob=.02-1.1*Z;let L=0;if(Y<yob)L=2;else if(side===-1&&Y<.16)L=1;lobe[i]=L;
+  const d1=Math.abs(Y-yob)/Math.hypot(1,.9),d2=side===-1&&Y>yob?Math.abs(Y-.16):9;fis[i]=Math.min(d1,d2)}
+ g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(p.count*3),3));g.userData={lobe,fis};return g}
+const LOBE=[new T.Color('#f7a6b2'),new T.Color('#f9c39c'),new T.Color('#e2a2e6')],BASE=new T.Color('#f2a4ae');
+function paintLobes(g,k){const c=g.attributes.color,{lobe,fis}=g.userData;const tmp=new T.Color();for(let i=0;i<c.count;i++){tmp.copy(BASE).lerp(LOBE[lobe[i]],k);const f=smooth(.045,.012,fis[i]);tmp.multiplyScalar(1-f*(.28+.25*k));c.setXYZ(i,tmp.r,tmp.g,tmp.b)}c.needsUpdate=true}
+/* ---------- build the body world ---------- */
+function buildBody(){const S=new T.Scene();const root=new T.Group();S.add(root);const G={},P={};
+ const add=(k,o,part)=>{G[k]=o;root.add(o);o.traverse(m=>{if(m.isMesh||m.isPoints){m.userData.part=part||k}});return o};
+ /* airway centre line (sagittal, Y up, Z forward) */
+ const AW=[V(0,3.72,.86),V(0,3.82,.6),V(0,3.88,.32),V(0,3.82,.02),V(0,3.62,-.16),V(0,3.3,-.18),V(0,3.02,-.08),V(0,2.84,.08),V(0,2.62,.13),V(0,2.3,.12),V(0,1.8,.1),V(0,1.3,.06),V(0,.98,.03)];
+ const rA=u=>{if(u<.22)return[lerp(.13,.17,smooth(0,.12,u)),lerp(.05,.075,smooth(0,.15,u))];if(u<.55)return[.12,.12];if(u<.66)return[.1,.11];return[.085,.085]};
+ const mA=organ('#eb9aa5',{opacity:.95});
+ const mk=(a,b,mat)=>new T.Mesh(varTube(AW,40,22,rA,a,b),mat);
+ add('nasal',mk(0,.25,mA.clone()));add('phar',mk(.24,.56,mA.clone()));
+ const lar=new T.Group();lar.add(mk(.55,.69,mA.clone()));const shield=new T.Mesh(new T.CylinderGeometry(.16,.13,.26,24,1,true,-1.2,2.4),organ('#dfeaf3',{side:T.DoubleSide,roughness:.35}));shield.position.set(0,2.66,.12);lar.add(shield);add('lar',lar);
+ const trMesh=mk(.68,1,mA.clone());add('trach',trMesh);G.awCurve=trMesh.geometry.userData.curve;
+ /* C-shaped rings */
+ const rings=new T.Group();const rMat=organ('#f3f7fb',{map:texRing,roughness:.3,clearcoat:.8});for(let i=0;i<16;i++){const u=.71+i*.0175;const p=G.awCurve.getPointAt(u);const tor=new T.Mesh(new T.TorusGeometry(.094,.017,8,28,Math.PI*1.5),rMat);tor.rotation.x=-Math.PI/2;const g=new T.Group();g.add(tor);g.rotation.y=Math.PI*.75;g.position.copy(p);rings.add(g)}add('rings',rings);
+ /* epiglottis */
+ const epi=new T.Group();const eg=new T.SphereGeometry(1,24,16,0,Math.PI*2,0,Math.PI/2);eg.scale(.075,.13,.022);const em=new T.Mesh(eg,organ('#f1d79c',{side:T.DoubleSide}));epi.add(em);epi.position.set(0,2.9,.05);epi.rotation.x=-.35;add('epi',epi);
+ /* oesophagus */
+ const esPts=[V(0,3.02,-.2),V(0,2.6,-.17),V(0,1.6,-.16),V(.04,.5,-.18),V(.1,-.6,-.2),V(.18,-1.5,-.08)];add('esoph',new T.Mesh(varTube(esPts,40,14,()=>[.045,.07]),organ('#e7b2a0',{opacity:.9})));
+ /* bronchial tree */
+ const r2=rng(11),segs=[],leaves=[];const MAXD=6;
+ const inside=(p,s)=>{const c=LC[s];const a=(p.x-c.x)/(s===1?.43:.48),b=(p.y-c.y)/.95,d=(p.z-c.z)/.6;return a*a+b*b+d*d<1};
+ function br(a,dir,len,r,d,s,par,plane){let b=a.clone().addScaledVector(dir,len);let k=0;while(!inside(b,s)&&k<8){dir.lerp(LC[s].clone().sub(a).normalize(),.4).normalize();b=a.clone().addScaledVector(dir,len);k++}
+  const id=segs.push({a,b,r,d,s,par})-1;if(d>=MAXD){leaves.push({p:b,id,s});return}
+  const ang=.42+r2()*.28;const pl=plane.clone().applyAxisAngle(dir,Math.PI/2+(r2()-.5)*.6);
+  for(const sg of[1,-1]){const nd=dir.clone().applyAxisAngle(pl,sg*ang*(.75+r2()*.5)).normalize();br(b,nd,len*(.7+r2()*.12),r*.72,d+1,s,id,pl)}}
+ const car=V(0,.98,.03);br(car,V(-.6,-.8,.02).normalize(),.38,.082,0,-1,-1,V(0,0,1));br(car,V(.82,-.57,0).normalize(),.5,.072,0,1,-1,V(0,0,1));
+ const bron=new T.Group();const depthMats=[];const byD=[];
+ for(let d=0;d<=MAXD;d++){byD[d]=[];depthMats[d]=organ(d<2?'#f0b2b8':'#f4c0c4',{roughness:.4})}
+ segs.forEach(s=>{byD[s.d].push(segGeo(s.a,s.b,Math.max(.013,s.r),Math.max(.012,s.r*.92),s.d<3?14:8));if(s.d<4){const j=new T.SphereGeometry(s.r*.95,10,8);j.translate(s.b.x,s.b.y,s.b.z);byD[s.d].push(j)}});
+ byD.forEach((L,d)=>{if(!L.length)return;const m=new T.Mesh(mergeGeos(L.map(g=>{g.deleteAttribute('uv');return g})),depthMats[d]);m.userData.depth=d;bron.add(m)});add('bronchi',bron);G.depthMats=depthMats;G.segs=segs;G.leaves=leaves;
+ /* alveolar clusters at leaves */
+ const ag=new T.SphereGeometry(.026,10,8);const am=organ('#f6b3bf',{roughness:.55});const alv=new T.InstancedMesh(ag,am,leaves.length*7);const mt=new T.Matrix4();let ai=0;const r3=rng(5);
+ leaves.forEach(l=>{for(let k=0;k<7;k++){const o=V(r3()-.5,r3()-.5,r3()-.5).multiplyScalar(.07);mt.makeTranslation(l.p.x+o.x,l.p.y+o.y,l.p.z+o.z);alv.setMatrixAt(ai++,mt)}});alv.visible=false;add('alv',alv);
+ /* lungs */
+ const lungs={};for(const s of[-1,1]){const g=lungGeo(s);paintLobes(g,.15);const m=new T.Mesh(g,organ('#ffffff',{vertexColors:true,map:texLung,roughness:.62,clearcoat:.35}));m.position.copy(LC[s]);m.renderOrder=5;lungs[s]=m;add(s<0?'lungR':'lungL',m)}G.lungGeo=[lungs[-1].geometry,lungs[1].geometry];
+ /* heart */
+ const hg=new T.SphereGeometry(.3,40,30);const hp=hg.attributes.position;for(let i=0;i<hp.count;i++){let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);const k=1-.45*smooth(.0,-.36,y);hp.setXYZ(i,x*k*1.05,y*1.15,z*k*.85)}hg.computeVertexNormals();const heart=new T.Mesh(hg,organ('#c43d4f',{roughness:.4}));heart.position.set(.18,-.32,.16);heart.rotation.set(.2,0,.55);add('heart',heart);
+ /* spine */
+ const sp=new T.Group();const bone=organ('#e6d6b8',{clearcoat:.15,roughness:.6});for(let i=0;i<24;i++){const y=3.05-i*.21;const v=new T.Mesh(new T.CylinderGeometry(.11,.11,.15,16),bone);v.position.set(0,y,-.62-(y<1.6&&y>-1?.06:0));sp.add(v);const pr=new T.Mesh(new T.BoxGeometry(.05,.1,.22),bone);pr.position.set(0,y-.03,-.8);pr.rotation.x=.5;sp.add(pr)}add('spine',sp,'ribs');
+ /* ribs */
+ const ribsRoot=new T.Group();const ribs=[],W=[.56,.83,1.03,1.18,1.29,1.37,1.42,1.44,1.43,1.37,1.21,1.0];const cart=organ('#dbe8f2',{roughness:.35});
+ for(let i=0;i<12;i++)for(const s of[-1,1]){const y0=1.62-i*.215,a=W[i],dy=.22+.035*i;const P0=V(.1*s,y0,-.6);
+  const raw=[V(.1,y0,-.6),V(a*.55,y0+.04,-.74),V(a*.95,y0-.04,-.4),V(a*1.02,y0-.13,.12)];const floating=i>=10;if(!floating)raw.push(V(a*.74,y0-dy*.8,.6));
+  const pts=raw.map(p=>V(p.x*s,p.y,p.z).sub(P0));const grp=new T.Group();grp.position.copy(P0);
+  const cv=new T.CatmullRomCurve3(pts);const rib=new T.Mesh(new T.TubeGeometry(cv,40,.032,8,false),bone);grp.add(rib);
+  if(i<10){const end=pts[pts.length-1].clone();const st=V(.06*s,1.5-Math.min(i,6)*.2-(i>6?(i-6)*.12:0),.84).sub(P0);if(i>6)st.set((.25+.08*(i-6))*s,1.5-6*.2-(i-6)*.18,.76).sub(P0);const c2=new T.CatmullRomCurve3([end,end.clone().lerp(st,.5).add(V(0,.03,.08)),st]);grp.add(new T.Mesh(new T.TubeGeometry(c2,16,.028,8,false),cart))}
+  grp.userData={i,s,cv};ribsRoot.add(grp);ribs.push(grp)}
+ const stern=new T.Mesh(new T.BoxGeometry(.2,1.45,.07),bone);stern.position.set(0,.85,.86);stern.rotation.x=-.12;ribsRoot.add(stern);add("ribs",ribsRoot);G.ribArr=ribs;G.stern=stern;
+ /* intercostal muscles: strips rebuilt from rib positions every frame */
+ const mus=new T.Group();const mMat=new T.MeshStandardMaterial({map:texMuscle,color:'#c4565c',roughness:.55,envMapIntensity:.4,transparent:true,opacity:.9,side:T.DoubleSide,emissive:new T.Color(0)});const strips=[];const NS=18;
+ for(let i=0;i<10;i++)for(const s of[-1,1]){const A=ribs.find(r=>r.userData.i===i&&r.userData.s===s),B=ribs.find(r=>r.userData.i===i+1&&r.userData.s===s);const g=new T.BufferGeometry();const pos=new Float32Array(NS*2*3),uv=[],idx=[];for(let k=0;k<NS;k++){uv.push(k/(NS-1)*4,0,k/(NS-1)*4,1);if(k<NS-1){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new T.Mesh(g,mMat);m.renderOrder=6;mus.add(m);strips.push({g,A,B})}
+ add('muscles',mus);G.strips=strips;G.mMat=mMat;
+ /* diaphragm: deformable dome */
+ const dg=new T.BufferGeometry();const RN=26,SN=72;const dpos=new Float32Array((RN+1)*(SN+1)*3),dcol=[],didx=[],rest=[];
+ for(let r=0;r<=RN;r++)for(let s=0;s<=SN;s++){const rr=r/RN,a=s/SN*Math.PI*2;const x=Math.cos(a)*1.38*rr,z=Math.sin(a)*.92*rr-.02;rest.push([x,z,rr]);const c=new T.Color(rr<.38?'#efe3dc':'#c9555c');if(rr>=.38&&rr<.48)c.lerp(new T.Color('#efe3dc'),.5);dcol.push(c.r,c.g,c.b);if(r<RN&&s<SN){const a0=r*(SN+1)+s,b0=a0+SN+1;didx.push(a0,b0,a0+1,b0,b0+1,a0+1)}}
+ dg.setAttribute('position',new T.BufferAttribute(dpos,3));dg.setAttribute('color',new T.Float32BufferAttribute(dcol,3));dg.setIndex(didx);
+ const diaph=new T.Mesh(dg,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.5,clearcoat:.4,side:T.DoubleSide,transparent:true,opacity:.96,emissive:new T.Color(0)}));add('diaph',diaph);G.drest=rest;
+ /* shell (glass body) */
+ const shell=new T.Group();const sm=glassMat('#a8d8ff',.55);const lp=[[0,-2.15],[1.02,-2.15],[1.18,-1.7],[1.2,-1.0],[1.28,-.3],[1.4,.5],[1.48,1.2],[1.52,1.62],[1.42,1.98],[1.0,2.22],[.52,2.38],[.37,2.5]].map(a=>new T.Vector2(a[0],a[1]));
+ const torso=new T.Mesh(new T.LatheGeometry(lp,64),sm);torso.scale.z=.64;shell.add(torso);const neck=new T.Mesh(new T.CylinderGeometry(.34,.38,1.0,40,1,true),sm);neck.position.set(0,2.9,-.02);neck.scale.z=.9;shell.add(neck);
+ const head=new T.Mesh(new T.SphereGeometry(1,64,48),sm);head.scale.set(.68,.84,.82);head.position.set(0,3.98,0);shell.add(head);const jaw=new T.Mesh(new T.SphereGeometry(1,48,32),sm);jaw.scale.set(.5,.38,.55);jaw.position.set(0,3.38,.25);shell.add(jaw);
+ const nose=new T.Mesh(new T.ConeGeometry(.12,.32,24),sm);nose.position.set(0,3.78,.86);nose.rotation.x=Math.PI/2+.5;shell.add(nose);for(const s of[-1,1]){const sh=new T.Mesh(new T.SphereGeometry(.42,40,30),sm);sh.position.set(1.42*s,1.72,0);sh.scale.set(1,.85,.75);shell.add(sh)}
+ shell.renderOrder=10;shell.children.forEach(c=>c.renderOrder=10);add('shell',shell);G.shellMat=sm;
+ /* brain + respiratory centre */
+ const brain=new T.Mesh(new T.SphereGeometry(1,40,30),glassMat('#f3b7c8',.9));brain.scale.set(.55,.42,.62);brain.position.set(0,4.22,-.05);brain.visible=false;add('brain',brain);
+ const med=new T.Mesh(new T.SphereGeometry(.09,24,16),new T.MeshBasicMaterial({color:'#ffd34d',transparent:true}));med.position.set(0,3.6,-.2);med.visible=false;add('medulla',med);
+ /* air particles */
+ const ext=[V(0,3.45,1.9),V(0,3.62,1.3),V(0,3.7,1.0)]; const awc=new T.CatmullRomCurve3(AW);const base=[...ext];for(let i=0;i<=50;i++)base.push(awc.getPointAt(i/50));
+ const paths=[];const lv=leaves.filter((_,i)=>i%2===0);lv.forEach(l=>{const chain=[];let id=l.id;while(id>=0){chain.unshift(segs[id].b);id=segs[id].par}const pts=[...base,...chain];const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));paths.push({pts,L,tot:L[L.length-1],s:l.s})});
+ const NP=340,pg=new T.BufferGeometry(),pp=new Float32Array(NP*3),pc=new Float32Array(NP*3);pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));
+ const pts=new T.Points(pg,new T.PointsMaterial({size:.075,map:sprite,vertexColors:true,transparent:true,depthWrite:false,sizeAttenuation:true}));pts.renderOrder=20;pts.frustumCulled=false;add('particles',pts);
+ const r4=rng(3);const PD=[];for(let i=0;i<NP;i++)PD.push({p:i%paths.length,off:-.75+r4()*.95,k:.85+r4()*.4,j:V(r4()-.5,r4()-.5,r4()-.5).multiplyScalar(.09)});
+ P.paths=paths;P.data=PD;P.geo=pg;
+ /* arrows (blue = inhale, violet = exhale) */
+ const arrows=new T.Group();const mkA=(o,d,l)=>{const a=new T.ArrowHelper(d.normalize(),o,l,0x1d8bea,.22,.14);a.line.material.linewidth=3;arrows.add(a);return a};
+ G.arr={ribL:mkA(V(1.5,.6,.3),V(.6,.6,0),.55),ribR:mkA(V(-1.5,.6,.3),V(-.6,.6,0),.55),stern:mkA(V(0,.5,1.1),V(0,.4,1),.5),dia:mkA(V(0,-.85,.2),V(0,-1,0),.6),air:mkA(V(0,4.0,1.55),V(0,-.3,-1),.6)};
+ Object.values(G.arr).forEach(a=>{a.cone.material=new T.MeshBasicMaterial({color:0x1d8bea});a.line.material=new T.LineBasicMaterial({color:0x1d8bea})});arrows.visible=false;add('arrows',arrows);
+ /* lights */
+ S.add(new T.HemisphereLight(0xeaf6ff,0xf2d9d4,.75));const k=new T.DirectionalLight(0xffffff,1.25);k.position.set(3,6,5);S.add(k);const f=new T.DirectionalLight(0xbfe3ff,.6);f.position.set(-5,2,-3);S.add(f);const rim=new T.PointLight(0xffffff,.5,20);rim.position.set(0,2,6);S.add(rim);
+ S.environment=envTex;
+ /* state */
+ const st={ribs:0,diaph:0,lung:0,shell:0,muscle:0,air:0,airDir:1,lobes:.15};
+ function apply(){ // lungs
+  for(const s of[-1,1]){const m=lungs[s];m.scale.set(1+.07*st.lung,1+.085*st.lung,1+.06*st.lung);m.position.set(LC[s].x+s*.035*st.lung,LC[s].y-.1*st.lung,LC[s].z+.02*st.lung)}
+  bron.scale.setScalar(1);bron.position.y=-.03*st.lung;alv.position.y=-.06*st.lung;
+  // ribs: pump + bucket handle
+  ribs.forEach(g=>{const{i,s}=g.userData;const k=.5+.5*Math.min(1,i/6);g.rotation.set(-.1*st.ribs*k,0,s*.075*st.ribs*k)});stern.position.set(0,.85+.07*st.ribs,.86+.07*st.ribs);
+  // muscles
+  const a=new T.Vector3(),b=new T.Vector3();strips.forEach(S=>{S.A.updateMatrix();S.B.updateMatrix();const p=S.g.attributes.position;for(let k=0;k<NS;k++){const u=.12+.76*k/(NS-1);a.copy(S.A.userData.cv.getPointAt(u)).applyMatrix4(S.A.matrix);b.copy(S.B.userData.cv.getPointAt(u)).applyMatrix4(S.B.matrix);const sh=st.muscle*.012;p.setXYZ(k*2,a.x,a.y-.03-sh,a.z);p.setXYZ(k*2+1,b.x,b.y+.03+sh,b.z)}p.needsUpdate=true;S.g.computeVertexNormals()});
+  mMat.emissive.setRGB(.55*st.muscle,.05*st.muscle,.05*st.muscle);
+  // diaphragm
+  const H=lerp(1,.42,st.diaph),base=lerp(-1.3,-1.45,st.diaph),dp=dg.attributes.position;
+  rest.forEach(([x,z,rr],i)=>{const d=.56*Math.exp(-((x+.62)**2/.32+z*z/.45))+.47*Math.exp(-((x-.6)**2/.32+z*z/.45))+.3*Math.exp(-(x*x/.3+z*z/.35));const e=Math.pow(Math.max(0,1-rr*rr),.55);const back=z<0?-z*.22:0;dp.setXYZ(i,x,base-back+H*d*e*1.05,z)});dp.needsUpdate=true;dg.computeVertexNormals();
+  shell.scale.set(1+.035*st.shell,1+.012*st.shell,1+.05*st.shell);
+  // particles
+  const pp=P.geo.attributes.position,pc=P.geo.attributes.color;const blue=[.2,.62,1],vio=[.62,.38,.98];
+  PD.forEach((d,i)=>{const path=paths[d.p];let s=d.off+st.air*d.k;if(s<-.05||s>1){pp.setXYZ(i,0,-99,0);return}s=clamp(s);const tgt=s*path.tot;let j=1;while(j<path.L.length-1&&path.L[j]<tgt)j++;const t=(tgt-path.L[j-1])/((path.L[j]-path.L[j-1])||1);const q=path.pts[j-1].clone().lerp(path.pts[j],t);const sc=s<.06?1:Math.max(.2,1-s*.9);q.addScaledVector(d.j,sc*.7);
+   pp.setXYZ(i,q.x,q.y,q.z);const deep=d.off+d.k>.82;const c=st.airDir<0&&deep?vio:blue;pc.setXYZ(i,c[0],c[1],c[2])});pp.needsUpdate=true;pc.needsUpdate=true}
+ apply();
+ return{scene:S,root,G,st,apply,lungs,AW,paths,cam:{pos:V(3.2,2.4,9.2),tgt:V(0,1.1,0)}}}
+/* ---------- larynx world ---------- */
+function buildLarynx(){const S=new T.Scene();const root=new T.Group();S.add(root);const G={};
+ const cartM=organ('#a9c9e4',{side:T.DoubleSide,roughness:.35,clearcoat:.5,opacity:.82});
+ const lar=new T.Group();root.add(lar);
+ // thyroid cartilage (two plates meeting in front)
+ for(const s of[-1,1]){const g=new T.PlaneGeometry(.95,1.05,10,10);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,-.06*Math.cos(x*2.5));if(y>.35&&Math.abs(x+.47*s)<.12)p.setY(i,y-(.12-Math.abs(x+.47*s))*.9)}g.computeVertexNormals();const m=new T.Mesh(g,cartM);m.position.set(s*.33,.75,.25);m.rotation.y=s*1.0;lar.add(m)}
+ const cric=new T.Mesh(new T.TorusGeometry(.5,.08,14,48),cartM);cric.rotation.x=Math.PI/2;cric.position.y=-.02;lar.add(cric);const lam=new T.Mesh(new T.CylinderGeometry(.52,.52,.5,32,1,true,Math.PI*.75,Math.PI*.5),cartM);lam.position.y=.2;lar.add(lam);
+ // lumen
+ const lum=[V(0,1.7,.05),V(0,1.2,.05),V(0,.6,0),V(0,0,0),V(0,-.8,0),V(0,-1.9,0)];
+ const lumG=varTube(lum,50,28,u=>{const r=u<.25?lerp(.6,.44,u/.25):u<.4?.44-.08*Math.sin((u-.25)/.15*Math.PI):.42;return[r,r*.92]});const lumM=organ('#e98896',{side:T.DoubleSide,opacity:.5,depthWrite:false});lar.add(new T.Mesh(lumG,lumM));
+ // trachea rings
+ const rMat=organ('#f2f6fa',{roughness:.3,clearcoat:.9,map:texRing});for(let i=0;i<5;i++){const t=new T.Mesh(new T.TorusGeometry(.45,.06,10,40,Math.PI*1.5),rMat);t.rotation.x=-Math.PI/2;const g=new T.Group();g.add(t);g.rotation.y=Math.PI*.75;g.position.y=-.5-i*.28;lar.add(g)}
+ // vocal folds
+ const fM=organ('#f6e9ea',{roughness:.3,clearcoat:.9});const folds=[];for(const s of[-1,1]){const g=new T.Group();g.position.set(0,.42,.36);const c=new T.Mesh(new T.CapsuleGeometry(.055,.62,8,16),fM);c.rotation.x=Math.PI/2;c.position.z=-.36;c.scale.x=1.5;g.add(c);const ar=new T.Mesh(new T.ConeGeometry(.08,.2,12),cartM);ar.position.set(0,.06,-.72);g.add(ar);g.userData.s=s;lar.add(g);folds.push(g)}G.folds=folds;
+ // epiglottis
+ const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.28,.05,.36,.6,.2,.9);sh.bezierCurveTo(.12,1.02,-.12,1.02,-.2,.9);sh.bezierCurveTo(-.36,.6,-.28,.05,0,0);const eg=new T.ShapeGeometry(sh,24);const ep=eg.attributes.position;for(let i=0;i<ep.count;i++){const x=ep.getX(i),y=ep.getY(i);ep.setZ(i,-.25*x*x*4*.3+.05*y)}eg.computeVertexNormals();
+ const epi=new T.Group();epi.position.set(0,1.05,.42);const em=new T.Mesh(eg,organ('#f2d89c',{side:T.DoubleSide,roughness:.4}));epi.add(em);lar.add(epi);G.epi=epi;
+ // oesophagus (deformable) and food bolus
+ const esL=[V(0,1.9,-.65),V(0,1.2,-.72),V(0,.4,-.8),V(0,-.6,-.82),V(0,-1.9,-.82)];const esG=varTube(esL,50,18,()=>[.14,.26]);const esM=new T.Mesh(esG,organ('#e8b8a2',{opacity:.8,depthWrite:false}));root.add(esM);G.es={g:esG,base:esG.attributes.position.array.slice(),curve:esG.userData.curve};
+ const bolus=new T.Mesh(new T.SphereGeometry(.2,24,18),organ('#d9853f',{roughness:.6}));bolus.visible=false;root.add(bolus);G.bolus=bolus;
+ // particles
+ const N=160,pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));pg.setAttribute('color',new T.BufferAttribute(new Float32Array(N*3),3));const pts=new T.Points(pg,new T.PointsMaterial({size:.09,map:sprite,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;root.add(pts);const r5=rng(9);G.pd=[...Array(N)].map(()=>({o:r5(),a:r5()*6.28,r:r5()*.28}));G.pg=pg;
+ // sound waves
+ const waves=[];for(let i=0;i<3;i++){const w=new T.Mesh(new T.TorusGeometry(.4,.015,6,48),new T.MeshBasicMaterial({color:0x9b5cf2,transparent:true}));w.rotation.x=Math.PI/2;w.visible=false;root.add(w);waves.push(w)}G.waves=waves;G.lar=lar;G.cartM=cartM;
+ S.add(new T.HemisphereLight(0xeaf6ff,0xf2d9d4,.8));const k=new T.DirectionalLight(0xffffff,1.2);k.position.set(3,5,4);S.add(k);const f=new T.DirectionalLight(0xbfe3ff,.5);f.position.set(-4,1,-3);S.add(f);S.environment=envTex;
+ return{scene:S,root,G,cam:{pos:V(4.4,1.5,5.2),tgt:V(0,.1,0)}}}
+/* ---------- runner world ---------- */
+function buildRunner(){const S=new T.Scene();const root=new T.Group();S.add(root);const M=organ('#7fb6e2',{roughness:.35,clearcoat:.6,opacity:.42,depthWrite:false});const J=organ('#5d9fd6',{roughness:.3,clearcoat:.6,opacity:.75});
+ const cap=(r,l)=>new T.Mesh(new T.CapsuleGeometry(r,l,8,20),M);const body=new T.Group();root.add(body);
+ const torso=new T.Group();torso.position.y=1.15;body.add(torso);const chest=new T.Mesh(new T.SphereGeometry(1,40,30),M);chest.scale.set(.36,.48,.24);chest.position.y=.42;torso.add(chest);const belly=new T.Mesh(new T.SphereGeometry(1,32,24),M);belly.scale.set(.3,.3,.21);belly.position.y=.02;torso.add(belly);
+ const head=new T.Mesh(new T.SphereGeometry(.2,32,24),M);head.position.y=1.12;head.scale.set(.9,1.1,1);torso.add(head);const neck=cap(.07,.12);neck.position.y=.92;torso.add(neck);
+ const lungs=[];for(const s of[-1,1]){const g=lungGeo(s);paintLobes(g,0);const m=new T.Mesh(g,organ('#ffffff',{vertexColors:true,map:texLung,roughness:.6}));m.scale.setScalar(.15);m.position.set(s*.12,.48,0);torso.add(m);lungs.push(m)}
+ const trq=new T.Mesh(new T.CylinderGeometry(.022,.022,.32,12),organ('#eb9aa5'));trq.position.y=.78;torso.add(trq);
+ const dia=new T.Mesh(new T.SphereGeometry(.26,32,16,0,Math.PI*2,0,Math.PI/2),organ('#c9555c',{side:T.DoubleSide,opacity:.9}));dia.scale.set(1,.35,.7);dia.position.y=.24;torso.add(dia);
+ const limb=(parent,x,y,r,l1,l2)=>{const up=new T.Group();up.position.set(x,y,0);parent.add(up);const a=cap(r,l1);a.position.y=-l1/2-r;up.add(a);const lo=new T.Group();lo.position.y=-l1-r*2;up.add(lo);const kj=new T.Mesh(new T.SphereGeometry(r*1.1,16,12),J);lo.add(kj);const b=cap(r*.9,l2);b.position.y=-l2/2-r;lo.add(b);return{up,lo}};
+ const arms=[limb(torso,-.42,.78,.06,.32,.3),limb(torso,.42,.78,.06,.32,.3)],legs=[limb(body,-.15,1.08,.085,.42,.42),limb(body,.15,1.08,.085,.42,.42)];
+ const floor=new T.Mesh(new T.CircleGeometry(2.2,64),new T.MeshStandardMaterial({color:'#e6f2fb',roughness:.9}));floor.rotation.x=-Math.PI/2;root.add(floor);
+ const stripes=new T.Group();for(let i=0;i<14;i++){const s=new T.Mesh(new T.PlaneGeometry(1.1,.08),new T.MeshBasicMaterial({color:'#b9d7ee'}));s.rotation.x=-Math.PI/2;s.position.set(0,.005,-2+i*.3);stripes.add(s)}root.add(stripes);
+ S.add(new T.HemisphereLight(0xeaf6ff,0xf2d9d4,.85));const k=new T.DirectionalLight(0xffffff,1.1);k.position.set(3,5,4);S.add(k);S.environment=envTex;
+ return{scene:S,root,body,torso,chest,lungs,dia,arms,legs,stripes,cam:{pos:V(3.1,1.45,3.1),tgt:V(0,1.05,0)}}}
+/* ---------- renderer / host management ---------- */
+function init(){renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.domElement.className='webgl';
+ camera=new T.PerspectiveCamera(32,1,.01,100);controls=new T.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=.25;controls.maxDistance=24;controls.rotateSpeed=.7;
+ pmrem=new T.PMREMGenerator(renderer);const es=new T.Scene();const sky=new T.Mesh(new T.SphereGeometry(10,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(vec3(.85,.9,.95),vec3(1.,1.,1.),smoothstep(-.2,.8,h))*1.2,1.);}'}));es.add(sky);
+ [[3,4,2],[-4,3,1],[0,6,-3]].forEach(p=>{const b=new T.Mesh(new T.PlaneGeometry(3,3),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));b.position.set(...p);b.lookAt(0,0,0);b.material.color.setScalar(1.6);es.add(b)});envTex=pmrem.fromScene(es,.04).texture;
+ renderer.domElement.addEventListener('pointerdown',e=>{api._down=[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointerup',e=>{if(!api._down||!api.onPick)return;if(Math.hypot(e.clientX-api._down[0],e.clientY-api._down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();const m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new T.Raycaster();rc.setFromCamera(m,camera);const hits=rc.intersectObjects(world.root.children,true).filter(h=>h.object.visible&&h.object.material&&(h.object.material.opacity??1)>.3&&h.object.userData.part&&!['shell','particles','arrows'].includes(h.object.userData.part));if(hits.length)api.onPick(hits[0].object.userData.part)});
+ addEventListener('resize',resize);new ResizeObserver(resize).observe(document.body)}
+function world_(name){if(!worlds[name])worlds[name]=name==='body'?buildBody():name==='larynx'?buildLarynx():buildRunner();return worlds[name]}
+const ICON={zin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.5-5.5M10.5 7.5v6M7.5 10.5h6"/></svg>',zout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.5-5.5M7.5 10.5h6"/></svg>',reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>',rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M17 6l3 2-3 2"/></svg>',lbl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h11l5 7-5 7H4z"/></svg>'};
+function use(name,stage,opts={}){if(!renderer)init();world=world_(name);api.world=world;api.active=true;host=stage;
+ stage.querySelectorAll('canvas.webgl').forEach(c=>c!==renderer.domElement&&c.remove());stage.insertBefore(renderer.domElement,stage.firstChild);
+ if(!stage.querySelector('.labels')){const lb=document.createElement('div');lb.className='labels';lb.innerHTML='<svg></svg>';stage.appendChild(lb);const t=document.createElement('div');t.className='tools3d';t.innerHTML=`<button title="Жақындату" data-z="in">${ICON.zin}</button><button title="Алыстату" data-z="out">${ICON.zout}</button><button title="Бастапқы қалып" data-z="reset">${ICON.reset}</button><button title="360° айналдыру" data-z="rot">${ICON.rot}</button><button title="Атауларды көрсету/жасыру" data-z="lbl" class="on">${ICON.lbl}</button>`;stage.appendChild(t);
+  t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(z==='in')dolly(.75);if(z==='out')dolly(1.33);if(z==='reset')fly(api.home.pos,api.home.tgt,.9);if(z==='rot'){controls.autoRotate=!controls.autoRotate;b.classList.toggle('on',controls.autoRotate)}if(z==='lbl'){showLabels=!showLabels;b.classList.toggle('on',showLabels)}})}
+ lblBox=stage.querySelector('.labels');lblSvg=lblBox.querySelector('svg');setLabels([]);api.onPick=null;controls.autoRotate=false;stage.querySelector('[data-z=rot]')?.classList.remove('on');showLabels=true;stage.querySelector('[data-z=lbl]')?.classList.add('on');
+ api.home={pos:(opts.pos||world.cam.pos).clone(),tgt:(opts.tgt||world.cam.tgt).clone()};camera.position.copy(api.home.pos);controls.target.copy(api.home.tgt);controls.enabled=true;camera.near=opts.near||.05;camera.updateProjectionMatrix();resize();return world}
+function resize(){if(!renderer||!host)return;const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+function dolly(k){const d=camera.position.clone().sub(controls.target).multiplyScalar(k);fly(controls.target.clone().add(d),controls.target.clone(),.45)}
+let tw=null;function fly(pos,tgt,dur=1.2,done){tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),k:0,dur,done}}
+function setLabels(list){labels=list;lblBox&&(lblBox.querySelectorAll('.lbl,.dot').forEach(e=>e.remove()));labels.forEach(L=>{const d=document.createElement('div');d.className='dot'+(L.num?' n':'');if(L.num)d.textContent=L.num;const b=document.createElement('div');b.className='lbl'+(L.click?'':' passive');b.textContent=L.text;if(L.click){b.onclick=d.onclick=()=>L.click(L)}lblBox.appendChild(d);lblBox.appendChild(b);L.d=d;L.b=b})}
+const pv=new T.Vector3();
+function drawLabels(){if(!lblBox)return;const r=host.getBoundingClientRect(),W=r.width,H=r.height;let svg='';const side={l:[],r:[]};
+ labels.forEach(L=>{const p=typeof L.at==='function'?L.at():L.at;pv.copy(p);if(L.obj)pv.applyMatrix4(L.obj.matrixWorld);pv.project(camera);const vis=showLabels&&pv.z<1&&!(L.hide&&L.hide());const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;L.x=x;L.y=y;L.vis=vis;if(vis)(L.side||(x<W/2?'l':'r'))==='l'?side.l.push(L):side.r.push(L)});
+ for(const k of['l','r']){const arr=side[k].sort((a,b)=>a.y-b.y);let last=-99;arr.forEach(L=>{const bw=L.b.offsetWidth||100,bh=L.b.offsetHeight||28;let ly=Math.max(L.y,last+bh+6);ly=Math.min(ly,H-bh/2-4);last=ly;const off=L.off??70;let lx=k==='l'?L.x-off-bw:L.x+off;lx=clamp(lx,6,W-bw-6);L.b.style.transform=`translate(${lx}px,${ly-bh/2}px)`;const ex=k==='l'?lx+bw:lx;svg+=`<path d="M${L.x} ${L.y} L${ex} ${ly}" stroke="${L.b.classList.contains('hot')?'#1d8bea':'rgba(29,139,234,.65)'}" stroke-width="1.6" fill="none"/>`})}
+ labels.forEach(L=>{L.d.style.display=L.b.style.display=L.vis?'':'none';L.d.style.transform=`translate(${L.x}px,${L.y}px)`});lblSvg.innerHTML=svg}
+function render(dt){if(!host||!host.offsetParent){return}if(tw){tw.k=Math.min(1,tw.k+dt/tw.dur);const e=ease(tw.k);camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1){const d=tw.done;tw=null;d&&d()}}
+ if(!api.manualCam)controls.update();renderer.render(world.scene,camera);drawLabels()}
+function release(){api.active=false;tw=null;api.manualCam=false;controls&&(controls.enabled=true,controls.autoRotate=false)}
+/* opacity / glow helpers */
+function op(obj,a){obj.traverse(m=>{if(!m.material)return;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if(mt.uniforms&&mt.uniforms.uO){mt.uniforms.uO.value=a;return}if(mt.userData.op0===undefined)mt.userData.op0=mt.opacity;mt.opacity=mt.userData.op0*a;mt.transparent=true;mt.depthWrite=mt.opacity>.96})})}
+function glow(obj,v,col=0x1d8bea){obj.traverse(m=>{if(!m.material||!m.material.emissive)return;m.material.emissive.setHex(col).multiplyScalar(v)})}
+Object.assign(api,{use,fly,dolly,setLabels,render,release,op,glow,paintLobes,V,T,world_});Object.defineProperty(api,'camera',{get:()=>camera});Object.defineProperty(api,'controls',{get:()=>controls});
+return api})();
+
+/* ===== 2D animated cross-sections (SVG / canvas) ===== */
+/* sagittal head & neck section, face to the right; viewBox 0 0 600 720 */
+function headArt(p){return`<defs>
+<linearGradient id="${p}sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8dccd"/><stop offset="1" stop-color="#eebda8"/></linearGradient>
+<radialGradient id="${p}br" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#f6dfe6"/><stop offset="1" stop-color="#e7bfcb"/></radialGradient>
+<linearGradient id="${p}air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6f6"/><stop offset="1" stop-color="#fde7ea"/></linearGradient>
+<radialGradient id="${p}gl"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient>
+<filter id="${p}sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1e5a8c" flood-opacity=".18"/></filter></defs>
+<g filter="url(#${p}sh)"><path d="M300 40C380 35 445 80 455 160C458 190 452 205 462 222L515 300C522 312 512 322 498 322L478 322C482 332 490 340 492 350C494 362 486 368 478 370C486 376 490 386 488 396C486 410 470 418 470 430C472 452 462 466 440 470C420 474 400 476 388 484C378 500 376 520 376 545L372 720L205 720C205 640 198 560 190 500C180 440 150 380 135 320C115 240 135 120 200 70C230 50 265 42 300 40Z" fill="url(#${p}sk)" stroke="#dca38e" stroke-width="2"/></g>
+<path d="M165 232C150 150 210 70 300 66C382 62 432 110 438 172C440 200 420 214 398 216L330 224C300 228 270 250 258 272C246 292 214 300 192 287C172 274 168 252 165 232Z" fill="url(#${p}br)" stroke="#efe5d3" stroke-width="9"/>
+<g fill="none" stroke="#d9a7b6" stroke-width="2.2" opacity=".8"><path d="M210 120c20 10 30-10 50 0s30-10 50 0 30-8 50 4"/><path d="M190 170c22 8 34-12 56-2s34-10 56 0 34-8 60 6"/><path d="M200 220c20 6 30-10 50-2s30-6 44 4"/></g>
+<ellipse cx="200" cy="300" rx="44" ry="28" fill="#eac2cf" stroke="#d9a7b6" stroke-width="2"/>
+<path id="${p}stem" d="M262 250C272 282 262 320 232 360L216 382L204 374C222 342 238 300 238 262Z" fill="#efc9d4" stroke="#d9a7b6" stroke-width="2"/>
+<circle id="${p}med" cx="232" cy="336" r="10" fill="#ffd34d" opacity="0"/>
+<g fill="#efe5d3" stroke="#d6c7ad" stroke-width="1.5">${[...Array(9)].map((_,i)=>`<rect x="228" y="${300+i*46}" width="44" height="38" rx="7"/><path d="M200 ${312+i*46}l-12 8 3 10 14-4z"/>`).join('')}</g>
+<path d="M206 380L224 380L224 720L206 720Z" fill="#f4e4a6" stroke="#e0cd86"/>
+<path d="M478 316C470 300 465 270 455 245C440 228 400 226 360 232C335 236 318 252 312 272L312 318L345 322L470 324Z" fill="url(#${p}air)"/>
+<g id="${p}cap" opacity="0" fill="none" stroke="#e2384d" stroke-width="2.2" stroke-linecap="round"><path d="M350 262c8-5 16 5 24 0s16 5 24 0 16 4 22 2"/><path d="M342 284c9-5 18 5 27 0s18 5 27 0 18 5 27 0 14 3 18 2"/><path d="M336 306c10-5 20 5 30 0s20 5 30 0 20 5 30 0 18 3 24 4"/><path d="M360 238c8-4 14 4 22 0s14 4 22 0 14 4 20 2"/><path d="M330 320c12-4 24 4 36 0s24 4 36 0 24 4 36 0 20 2 28 2"/></g>
+<path d="M345 258C380 248 410 252 420 262C400 267 372 269 345 266Z" fill="#ec98a4" stroke="#d9707f" stroke-width="1.5"/>
+<path d="M335 280C380 268 430 274 445 286C420 293 375 295 335 290Z" fill="#ec98a4" stroke="#d9707f" stroke-width="1.5"/>
+<path d="M330 302C380 292 440 296 462 308C430 317 375 317 330 312Z" fill="#ec98a4" stroke="#d9707f" stroke-width="1.5"/>
+<path id="${p}muc" d="M478 316C470 300 465 270 455 245C440 228 400 226 360 232C335 236 318 252 312 272L312 318L345 322L470 324Z" fill="none" stroke="#e8909c" stroke-width="5" stroke-linejoin="round"/>
+<path id="${p}olf" d="M362 233C390 229 420 229 440 236" stroke="#f4c430" stroke-width="6" fill="none" stroke-linecap="round" opacity=".35"/>
+<ellipse id="${p}bulb" cx="400" cy="222" rx="18" ry="6" fill="#f4c430" opacity=".4"/>
+<path d="M470 326L345 326L345 336L468 338Z" fill="#efe5d3" stroke="#d6c7ad"/>
+<path d="M480 338L345 338C325 345 316 362 316 385L326 395C330 365 352 348 390 346C430 344 470 352 478 372Z" fill="url(#${p}air)"/>
+<rect x="462" y="338" width="12" height="9" rx="3" fill="#fff"/><rect x="460" y="366" width="12" height="9" rx="3" fill="#fff"/>
+<path d="M478 372C470 352 430 344 390 346C352 348 330 365 326 395C322 425 330 450 345 462L400 468C430 450 455 420 478 400Z" fill="#d8616d" stroke="#bf4a57" stroke-width="2"/>
+<path d="M312 262C300 258 288 268 285 285L280 350C279 400 281 440 290 478L322 478L340 466C330 450 324 425 326 400L322 384C312 382 304 378 306 368C310 345 318 330 322 318L312 318Z" fill="url(#${p}air)"/>
+<path d="M312 262C300 258 288 268 285 285L280 350C279 400 281 440 290 478" fill="none" stroke="#e8909c" stroke-width="5"/>
+<g id="${p}soft"><path d="M345 326C330 330 318 342 312 360C308 372 312 380 318 376C324 362 334 346 350 336Z" fill="#e07f8b" stroke="#c9606d" stroke-width="1.5"/></g>
+<path d="M290 478L318 478L320 720L292 720Z" fill="#eab3a8" stroke="#d99485"/><path id="${p}esl" d="M305 482L306 720" stroke="#c97d70" stroke-width="2"/>
+<ellipse id="${p}esb" cx="305" cy="600" rx="0" ry="0" fill="#eab3a8" stroke="#d99485"/>
+<path d="M318 478L345 478L352 540L322 540Z" fill="url(#${p}air)" stroke="#e8909c" stroke-width="3"/>
+<path d="M346 474L372 486L368 532L350 538Z" fill="#dfeaf3" stroke="#a9c3da" stroke-width="1.5"/>
+<path d="M320 540L356 540L358 556L318 562Z" fill="#dfeaf3" stroke="#a9c3da" stroke-width="1.5"/>
+<path d="M322 556L356 556L358 720L324 720Z" fill="url(#${p}air)" stroke="#e8909c" stroke-width="3"/>
+<g fill="#eef4fa" stroke="#a9c3da">${[...Array(10)].map((_,i)=>`<rect x="351" y="${562+i*16}" width="12" height="9" rx="3"/>`).join('')}</g>
+<g id="${p}folds"><path d="M320 500Q334 512 349 500L349 508Q334 518 320 508Z" fill="#fbf3f1" stroke="#d9b6b2"/></g>
+<g id="${p}epi"><path d="M338 470C328 455 326 435 332 420C338 418 344 428 344 440C345 452 344 462 342 470Z" fill="#f2db9f" stroke="#d1ac5b" stroke-width="1.5"/></g>
+<g id="${p}fx"></g><g id="${p}pt"></g><g id="${p}lb" font-family="Montserrat,sans-serif" font-weight="700"></g>`}
+function labelsSVG(gEl,list,fs=15){gEl.innerHTML=list.map(([t,x,y,lx,ly,anchor='start'])=>`<path d="M${x} ${y}L${lx} ${ly}" stroke="#1d8bea" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="4.5" fill="#1d8bea" stroke="#fff" stroke-width="2"/><g transform="translate(${lx} ${ly})"><rect x="${anchor==='end'?-t.length*fs*.58-14:-2}" y="${-fs*.95}" width="${t.length*fs*.58+16}" height="${fs*1.75}" rx="${fs*.55}" fill="#fff" opacity=".93"/><text x="${anchor==='end'?-6:6}" y="${fs*.32}" font-size="${fs}" fill="#11314a" text-anchor="${anchor}">${t}</text></g>`).join('')}
+function svgStage(sec,vb){const st=sec.querySelector('.stage');const s=document.createElementNS(SVGNS,'svg');s.setAttribute('class','full');s.setAttribute('viewBox',vb);s.setAttribute('preserveAspectRatio','xMidYMid meet');st.insertBefore(s,st.firstChild);return s}
+const dots=(arr)=>arr.map(d=>`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r}" fill="${d.c}" ${d.st?`stroke="${d.st}" stroke-width="${d.sw||2}"`:''} opacity="${d.o??1}"/>`).join('');
+const mixC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],clamp(t)))).join(',')})`};
+
+/* cilia micro view (canvas) */
+function drawCilia(x,w,h,t,dir=1){x.clearRect(0,0,w,h);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff8e6');g.addColorStop(1,'#f9e2e6');x.fillStyle=g;x.fillRect(0,0,w,h);
+ const base=h*.68,n=Math.round(w/14);x.fillStyle='rgba(240,206,110,.55)';x.beginPath();x.moveTo(0,h*.18);for(let i=0;i<=w;i+=8)x.lineTo(i,h*.2+Math.sin(i*.05+t*2*dir)*3);x.lineTo(w,h*.36);x.lineTo(0,h*.36);x.fill();
+ for(let i=0;i<7;i++){const px=((i*w/6+t*26*dir)%(w+20)+w+20)%(w+20)-10;x.fillStyle='#a5793f';x.beginPath();x.arc(px,h*.25+(i%3)*4,3+(i%2)*2,0,7);x.fill()}
+ x.strokeStyle='#d98f9c';x.lineWidth=2;for(let i=0;i<n;i++){const cx=i*14+7;const ph=t*7*dir-i*.55;const a=Math.sin(ph)*.7*dir;const L=h*.3;x.beginPath();x.moveTo(cx,base);x.quadraticCurveTo(cx+Math.sin(a)*L*.4,base-L*.6,cx+Math.sin(a)*L,base-Math.cos(a)*L);x.stroke()}
+ for(let i=0;i<w/28;i++){x.fillStyle=i%2?'#f2b6c1':'#eeaab7';x.strokeStyle='#d98f9c';x.beginPath();x.roundRect?x.roundRect(i*28+1,base,26,h-base+4,6):x.rect(i*28+1,base,26,h-base);x.fill();x.stroke();x.fillStyle='#b8607a';x.beginPath();x.ellipse(i*28+14,base+(h-base)*.55,5,7,0,0,7);x.fill()}
+ x.fillStyle='#3d5a72';x.font='700 12px Montserrat,sans-serif';x.textAlign='center';x.fillText(dir>0?'шырыш → жұтқыншаққа':'шырыш → жұтқыншаққа',w/2,h*.12)}
+
+/* ---- 03 nasal cavity ---- */
+const NOSE_TXT={all:['Жалпы көрініс','Ауа мұрын тесіктері арқылы еніп, мұрын қуысының қатпарлары арасындағы тар жолдармен өтеді. Осы кезде ол тазарады, жылынады және ылғалданады.'],
+ clean:['Ауаның тазартылуы','Мұрын тесігіндегі түктер ірі бөлшектерді ұстайды. Ұсақ шаң-тозаң мен микроағзалар жабысқақ шырышқа жабысып қалады. Кірпікшелер шырышты жұтқыншаққа қарай жылжытады.'],
+ warm:['Ауаның жылынуы','Шырышты қабықта қан капиллярлары көп. Олардағы жылы қан суық ауаны жылытады: көгілдір бөлшектер біртіндеп жылы реңкке ауысады.'],
+ wet:['Ауаның ылғалдануы','Шырышты қабат үнемі сұйықтық бөледі. Оның булануы құрғақ ауаны ылғалдандырады – өкпеге ылғалды ауа жетеді.'],
+ smell:['Иіс сезу','Мұрын қуысының жоғарғы бөлігінде иіс сезу рецепторлары орналасқан. Иісті заттардың молекулалары оларды тітіркендіреді, жүйке импульсі миға жетіп, біз иісті сеземіз.'],
+ mouth:['Ауызбен тыныс алу','Ауа ауыз қуысы арқылы тікелей жұтқыншаққа өтеді: ол шаңнан тазармайды, жылынбайды, ылғалданбайды. Сондықтан мұрынмен тыныс алған дұрыс.']};
+App.reg('muryn',{init(sec){this.svg=svgStage(sec,'170 130 430 420');this.svg.innerHTML=headArt('n');this.pt=$('#npt');this.fx=$('#nfx');this.m='all';this.mouth=false;
+  labelsSVG($('#nlb'),[['Мұрын қуысы',400,300,520,214],['Шырышты қабық',452,248,520,180],['Иіс сезу аймағы',405,232,330,180,'end'],['Ауыз қуысы',420,356,520,420],['Жұтқыншақ',292,360,240,450,'end']],12);
+  const st=sec.querySelector('.stage');const ins=document.createElement('div');ins.className='inset';ins.style.cssText='right:14px;top:44px;width:min(190px,30%);aspect-ratio:1';ins.innerHTML='<canvas></canvas>';st.appendChild(ins);const tt=document.createElement('div');tt.className='inset-t';tt.style.cssText='right:14px;top:14px';tt.textContent='Кірпікшелі эпителий ×1000';st.appendChild(tt);this.cv=ins.querySelector('canvas');this.ins=[ins,tt];
+  group('#noseModes',m=>{this.m=m;this.info()});$('#noseMouth').onclick=()=>{this.mouth=!this.mouth;$('#noseMouth').classList.toggle('on',this.mouth);this.info()};
+  const nl=[[560,300],[515,312],[488,316],[460,300],[420,290],[370,285],[330,292],[302,305],[290,350],[292,410],[300,445],[326,472],[336,510],[340,560],[340,720]];this.lanes=[-18,0,16].map(o=>Poly(nl.map(([x,y],i)=>[x,y+(i>=3&&i<=6?o:0)])));this.mp=Poly([[560,372],[492,362],[440,356],[380,354],[340,370],[312,410],[304,445],[326,472],[336,510],[340,560],[340,720]]);this.P=[];this.D=[];this.acc=0;this.t=0},
+ info(){const k=this.mouth?'mouth':this.m;setInfo('#noseInfo',NOSE_TXT[k][0],`<p>${NOSE_TXT[k][1]}</p>`);this.ins.forEach(e=>e.style.display=(this.m==='all'||this.m==='clean')&&!this.mouth?'':'none');this.P=[];this.D=[]},
+ enter(){this.info()},
+ update(dt){this.t+=dt;const m=this.m,mouth=this.mouth;this.acc+=dt;const r=Math.random;
+  while(this.acc>.07){this.acc-=.07;const lane=mouth?this.mp:this.lanes[r()*3|0];this.P.push({p:lane,s:0,v:.11+r()*.04,j:(r()-.5)*6,wet:0});if((m==='clean'||m==='all')&&r()<.35)this.D.push({p:lane,s:0,v:.1+r()*.03,stick:mouth?2:(r()<.85?.16+r()*.18:2),st:0,x:0,y:0,c:'#9a6b2f'});if(m==='smell'&&r()<.3)this.D.push({p:lane,s:0,v:.1,stick:r()<.6?.2+r()*.1:2,st:0,smell:1,c:'#2fbf7a'})}
+  const out=[];this.P=this.P.filter(d=>{d.s+=d.v*dt;if(d.s>1)return false;const[x,y]=d.p.at(d.s);const warmK=mouth?0:smooth(470,320,x);let c='#3c9cff';if(m==='warm'||m==='all')c=mixC('#3c9cff','#ff9d4d',warmK);if(m==='wet'&&!mouth)d.wet=Math.max(d.wet,warmK);out.push({x,y:y+d.j*smooth(480,440,x),r:3.6,c,o:.9,st:d.wet>.2?'rgba(120,200,255,.7)':null,sw:d.wet*5});return true});
+  this.D=this.D.filter(d=>{if(d.st===0){d.s+=d.v*dt;if(d.s>=d.stick){d.st=1;const[x,y]=d.p.at(d.s);d.x=x;d.y=y;const walls=[258,268,282,292,300,314,322];d.ty=walls.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);d.life=0}else if(d.s>1)return false;else{const[x,y]=d.p.at(d.s);out.push({x,y,r:d.smell?3:3.4,c:d.c})}}
+   else{d.life+=dt;if(d.smell){d.y=lerp(d.y,236,Math.min(1,dt*2));d.x=lerp(d.x,400,dt*.3);if(d.life>1.2&&!d.sig){d.sig=1;this.sigs.push({t:0})}if(d.life>2.2)return false;out.push({x:d.x,y:d.y,r:3,c:'#2fbf7a'})}
+    else{d.y=lerp(d.y,d.ty,Math.min(1,dt*3));if(d.life>.8)d.x-=dt*22;if(d.x<312){d.x=Math.max(290,d.x);d.y+=dt*30}if(d.y>470)return false;out.push({x:d.x,y:d.y,r:3.4,c:d.c,st:'rgba(240,200,90,.8)',sw:2})}}return true});
+  this.sigs=(this.sigs||[]).filter(s=>{s.t+=dt;const P=[[400,236],[400,222],[350,190],[300,150]];const q=Poly(P).at(s.t/1.2);out.push({x:q[0],y:q[1],r:5,c:'#ffd23f',st:'#fff',sw:2});return s.t<1.2});
+  if(m==='wet'&&!mouth&&r()<.5){const x=330+r()*140;out.push({x,y:[262,286,308][r()*3|0]+(r()-.5)*8,r:2.2,c:'#8fd0ff',o:.8})}
+  this.pt.innerHTML=dots(out);$('#ncap').setAttribute('opacity',(m==='warm'||m==='all')&&!mouth?.55+.35*Math.sin(this.t*3):0);$('#nmuc').setAttribute('stroke',m==='clean'||m==='wet'?(m==='wet'?'#7cc4ff':'#f0c040'):'#e8909c');$('#nolf').setAttribute('opacity',m==='smell'?.6+.4*Math.sin(this.t*5):.35);$('#nbulb').setAttribute('opacity',m==='smell'&&this.sigs.length?1:.4);
+  if(this.ins[0].style.display!=='none'){const{x,w,h}=fitCanvas(this.cv);drawCilia(x,w,h,this.t)}App.flow=.35}});
+
+/* ---- 04 pharynx ---- */
+const PH_TXT={air:['Ауаның жолы','Ауа мұрын қуысынан мұрын-жұтқыншаққа, одан ауыз-жұтқыншақ пен көмей-жұтқыншақ арқылы көмейге өтеді. Көмей қақпашығы бұл кезде ашық тұрады.'],
+ food:['Тағамның жолы','Жұтыну кезінде жұмсақ таңдай көтеріліп, мұрын-жұтқыншақты жабады, ал көмей қақпашығы көмейдің кіреберісін жабады. Тағам жұтқыншақ арқылы өңешке өтеді.'],
+ both:['Жолдардың қиылысы','Ауа мен тағам жұтқыншақта қиылысады. Жұтыну сәтінде тыныс алу бір сәтке тоқтайды. Сондықтан тамақ ішіп отырып сөйлеуге, күлуге болмайды: тағам тыныс алу жолына түсіп кетуі мүмкін.']};
+App.reg('zhutqynshaq',{init(sec){this.svg=svgStage(sec,'60 150 540 570');this.svg.innerHTML=headArt('p');this.m='air';group('#pharModes',m=>{this.m=m;this.t=0;this.P=[];setInfo('#pharInfo',PH_TXT[m][0],`<p>${PH_TXT[m][1]}</p>`)});
+  labelsSVG($('#plb'),[['Мұрын қуысы',420,290,500,190],['Мұрын-жұтқыншақ',296,290,190,215,'end'],['Ауыз қуысы',430,352,520,420],['Ауыз-жұтқыншақ',290,395,190,400,'end'],['Көмей-жұтқыншақ',300,465,190,470,'end'],['Көмей қақпашығы',336,428,440,520],['Көмей',348,515,440,565],['Кеңірдек',350,640,440,640],['Өңеш',304,650,200,650,'end']],13);
+  this.air=Poly([[570,300],[515,312],[488,316],[440,292],[380,286],[330,292],[302,305],[290,350],[292,410],[300,445],[326,472],[336,510],[340,560],[340,720]]);this.food=Poly([[505,382],[470,360],[420,352],[372,354],[336,372],[312,410],[300,450],[300,490],[304,560],[305,720]]);this.P=[];this.acc=0;this.t=0},
+ enter(){setGroup('#pharModes',this.m);setInfo('#pharInfo',PH_TXT[this.m][0],`<p>${PH_TXT[this.m][1]}</p>`)},
+ update(dt){this.t+=dt;const m=this.m,t=this.t,out=[];let sw=-1;const per=m==='food'?4.5:7;if(m!=='air'){sw=(t%per)/3.2}
+  const swallowing=sw>=0&&sw<=1;const close=swallowing?smooth(.25,.45,sw)*(1-smooth(.82,.98,sw)):0;
+  $('#pepi').setAttribute('transform',`rotate(${-100*close} 340 470)`);$('#psoft').setAttribute('transform',`rotate(${35*close} 345 330)`);
+  if(swallowing){const[x,y]=this.food.at(sw);out.push({x,y,r:11,c:'#e08a3c',st:'#b35a12',sw:2});$('#pesb').setAttribute('cy',y);$('#pesb').setAttribute('rx',y>480?17:0);$('#pesb').setAttribute('ry',y>480?14:0)}else{$('#pesb').setAttribute('rx',0)}
+  if(m!=='food'){const breathe=!swallowing;const ph=(t/4.6)%1,inh=ph<.45;this.acc+=dt;if(breathe)while(this.acc>.09){this.acc-=.09;this.P.push({s:inh?0:1,v:inh?.2:-.2,j:(Math.random()-.5)*8})}else this.acc=0;
+   this.P=this.P.filter(d=>{if(breathe)d.s+=d.v*dt;if(d.s<0||d.s>1)return false;const[x,y]=this.air.at(d.s);out.push({x:x+d.j*.3,y:y+d.j*smooth(470,420,x)*.4,r:4,c:d.v>0?'#3c9cff':'#9b5cf2',o:.9});return true});App.flow=breathe?(inh?.3:-.3):0}else{this.P=[];App.flow=0}
+  $('#ppt').innerHTML=dots(out)}});
+
+/* ---- 09 alveoli & gas exchange (canvas) ---- */
+function GasSim(canvas,o={}){const S={o2:[],co2:[],rbc:[],t:0,mode:'full'};const R=Math.random;for(let i=0;i<9;i++)S.rbc.push({x:i/9,ox:0});
+ S.step=function(dt,b=1){S.t+=dt;const{x,w,h}=fitCanvas(canvas);if(w<20)return;const Y0=h*.06,Y1=h*.56,W1=h*.6,C0=h*.64,C1=h*.86;
+  const showO=S.mode!=='co2',showC=S.mode!=='o2';
+  if(showO&&R()<dt*14)S.o2.push({x:w*(.12+R()*.76),y:Y0+20+R()*(Y1-Y0-40),st:0,tx:w*(.15+R()*.65),r:null});
+  if(showC&&R()<dt*11)S.co2.push({x:w*(.05+R()*.45),y:C0+8+R()*(C1-C0-16),st:0});
+  S.rbc.forEach(c=>{c.x+=dt*.045;if(c.x>1.08){c.x-=1.16;c.ox=0}});
+  S.o2=S.o2.filter(p=>{if(p.st===0){p.y+=dt*h*.09;p.x+=(p.tx-p.x)*dt*.8+(R()-.5)*dt*30;if(p.y>C0+6){p.st=1;let best=null,bd=1e9;S.rbc.forEach(c=>{const d=Math.abs(c.x*w-p.x);if(d<bd&&c.x*w>p.x-40){bd=d;best=c}});p.r=best;if(best)best.ox=Math.min(1,best.ox+.12)}}else if(p.r){p.x=p.r.x*w+(p.r.k??(p.r.k=0))+((p.ofs??(p.ofs=(R()-.5)*20)));p.y=(C0+C1)/2+(p.oy??(p.oy=(R()-.5)*12));if(p.r.x>1.05)return false}else{p.x+=dt*w*.05;if(p.x>w)return false}return true});
+  S.co2=S.co2.filter(p=>{if(p.st===0){p.y-=dt*h*.085;p.x+=(R()-.5)*dt*30+dt*w*.01;if(p.y<Y1-10)p.st=1}else{p.y-=dt*h*.05;p.x+=(R()-.5)*dt*20;if(p.y<Y0+6)return false}return true});
+  // draw
+  x.clearRect(0,0,w,h);const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f7fbff');bg.addColorStop(1,'#f1e6ea');x.fillStyle=bg;x.fillRect(0,0,w,h);
+  const ag=x.createRadialGradient(w*.45,Y0+(Y1-Y0)*.3,10,w*.5,(Y0+Y1)/2,w*.6);ag.addColorStop(0,'#fff');ag.addColorStop(1,'#fde3e8');x.fillStyle=ag;x.strokeStyle='#e88a9a';x.lineWidth=Math.max(4,h*.012);x.beginPath();x.moveTo(w*.03,Y1);x.bezierCurveTo(w*.02,Y0-10,w*.98,Y0-10,w*.97,Y1);x.closePath();x.fill();x.stroke();
+  const bl=x.createLinearGradient(0,0,w,0);if(showO){bl.addColorStop(0,'#7a1626');bl.addColorStop(.3,'#8e1b2c');bl.addColorStop(.75,'#d92a3a');bl.addColorStop(1,'#ec3e4c')}else{bl.addColorStop(0,'#8e1b2c');bl.addColorStop(1,'#a8283a')}
+  x.fillStyle='rgba(255,226,230,.9)';x.fillRect(0,C0-6,w,C1-C0+12);x.fillStyle=bl;x.globalAlpha=.32;x.fillRect(0,C0,w,C1-C0);x.globalAlpha=1;x.strokeStyle='#d4707f';x.lineWidth=3;x.beginPath();x.moveTo(0,C0);x.lineTo(w,C0);x.moveTo(0,C1);x.lineTo(w,C1);x.stroke();
+  S.rbc.forEach(c=>{const cx=c.x*w,cy=(C0+C1)/2,rx=Math.min(30,(C1-C0)*.6),ry=(C1-C0)*.32;const k=showO?Math.max(smooth(.15,.8,c.x),c.ox*.6):0;const col=mixC('#7a1626','#ef3b4b',k);const g=x.createRadialGradient(cx,cy,2,cx,cy,rx);g.addColorStop(0,mixC('#5a0d19','#c42030',k));g.addColorStop(.6,col);g.addColorStop(1,col);x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()});
+  const mol=(p,c,t)=>{x.fillStyle=c;x.beginPath();x.arc(p.x,p.y,o.small?5:8,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();if(!o.small){x.fillStyle='#fff';x.font='800 8px Montserrat,sans-serif';x.textAlign='center';x.fillText(t,p.x,p.y+3)}};
+  S.o2.forEach(p=>mol(p,'#2f9bff','O₂'));S.co2.forEach(p=>mol(p,'#9b5cf2','CO₂'));
+  if(!o.small){x.font='700 13px Montserrat,sans-serif';x.textAlign='left';const tag=(t,px,py,c='#11314a')=>{const tw=x.measureText(t).width;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(px-4,py-14,tw+8,20);x.fillStyle=c;x.fillText(t,px,py)};
+   tag('Альвеола (ауа)',w*.06,Y0+26);tag('Жұқа қабырға',w*.72,W1-6,'#b0475a');tag('Қылтамыр',w*.02,C1+20,'#8e1b2c');if(showO){tag('Оттегі аз қан',w*.02,C0-10,'#5a0d19');tag('Оттекке қаныққан қан',w*.7,C1+20,'#c42030')}tag('қан ағысы →',w*.42,C1+20,'#8e1b2c');tag('Эритроцит',w*.42,C0-10,'#8e1b2c')}
+  else{x.font='700 10px Montserrat,sans-serif';x.fillStyle='#3d5a72';x.textAlign='center';x.fillText('газ алмасу үздіксіз',w/2,h*.97)}};return S}
+function MiniGas(c){return GasSim(c,{small:true})}
+const ALV_TXT={o2:['Оттектің қанға өтуі','Альвеоладағы ауада оттек көп, ал қылтамырға келген қанда аз. Сондықтан оттек жұқа қабырғалар арқылы қанға өтіп, эритроциттерге қосылады. Қан ашық қызыл түске ауысады.'],
+ co2:['Көмірқышқыл газының бөлінуі','Мүшелерден келген қанда көмірқышқыл газы көп, ал альвеола ауасында аз. Сондықтан CO₂ қаннан альвеолаға өтіп, дем шығарғанда сыртқа шығарылады.'],
+ full:['Толық газ алмасу','Екі газ бір мезгілде қарама-қарсы бағытта өтеді: O₂ – альвеоладан қанға, CO₂ – қаннан альвеолаға. Газдар мөлшері көп жерден аз жерге қарай жылжиды – бұл диффузия деп аталады.']};
+App.reg('alveola',{init(sec){const st=sec.querySelector('.stage');this.cv=document.createElement('canvas');st.insertBefore(this.cv,st.firstChild);this.sim=GasSim(this.cv);this.spd=.7;
+  group('#alvModes',m=>{this.sim.mode=m;this.sim.o2=[];this.sim.co2=[];setInfo('#alvInfo',ALV_TXT[m][0],`<p>${ALV_TXT[m][1]}</p>`)});$('#alvSpeed').oninput=e=>{this.spd=e.target.value/100;$('#alvSpV').textContent=this.spd.toFixed(1)+'x'};
+  $('#alvZoom').innerHTML=['Бронхиола','Альвеолалар шоғыры','Альвеола қимасы'].map((t,i)=>`<button data-z="${i}">${t}</button>`).join('<span class="ar">→</span>');$('#alvZoom').onclick=e=>{const b=e.target.closest('button');if(b){this.z=+b.dataset.z;this.zt=this.z===2?4.5:this.z===1?2.6:0}}},
+ enter(){this.zt=0;this.z=0;setGroup('#alvModes',this.sim.mode);setInfo('#alvInfo',ALV_TXT[this.sim.mode][0],`<p>${ALV_TXT[this.sim.mode][1]}</p>`)},
+ update(dt){this.zt+=dt;const zt=this.zt;const stage=zt<2.6?0:zt<4.5?1:2;$$('#alvZoom button').forEach((b,i)=>{b.classList.toggle('on',i===stage);b.classList.toggle('done',i<stage)});
+  if(zt<4.5){this.drawCluster(zt)}else{const a=clamp((zt-4.5)/.8);this.sim.step(dt*this.spd);if(a<1){const{x,w,h}=fitCanvas(this.cv);x.fillStyle=`rgba(255,240,244,${1-a})`;x.fillRect(0,0,w,h)}}},
+ drawCluster(t){const{x,w,h}=fitCanvas(this.cv);x.clearRect(0,0,w,h);const g=x.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.7);g.addColorStop(0,'#fff9fa');g.addColorStop(1,'#eaf3fb');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const z=1+ease(clamp(t/2.6))*2.2+ease(clamp((t-2.6)/1.9))*4;const cx=w*.62,cy=h*.6;x.save();x.translate(w/2,h/2);x.scale(z,z);x.translate(-cx,-cy);
+  const s=Math.min(w,h)/500;x.lineCap='round';const tube=(a,b,r)=>{x.strokeStyle='#e89aa6';x.lineWidth=r*2*s;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.strokeStyle='#f6c3cb';x.lineWidth=r*1.2*s;x.stroke()};
+  const A=[w*.15,h*.12],B=[w*.42,h*.42];tube(A,B,16);const cl=[[w*.62,h*.6],[w*.3,h*.72],[w*.7,h*.28]];cl.forEach(c=>tube(B,c,9));
+  cl.forEach((c,k)=>{const r=rng(k+3);for(let i=0;i<16;i++){const a=r()*6.28,d=r()*38*s,px=c[0]+Math.cos(a)*d,py=c[1]+Math.sin(a)*d,rr=(13+r()*6)*s;const gg=x.createRadialGradient(px-rr*.35,py-rr*.4,rr*.1,px,py,rr);gg.addColorStop(0,'#ffe9ee');gg.addColorStop(.7,'#f3a8b6');gg.addColorStop(1,'#d97a8c');x.fillStyle=gg;x.beginPath();x.arc(px,py,rr,0,7);x.fill()}
+   const ca=clamp((t-1)/1.4);if(ca>0){x.globalAlpha=ca;for(let i=0;i<22;i++){const a=r()*6.28,d=r()*44*s;x.strokeStyle=i%2?'rgba(214,40,60,.8)':'rgba(70,90,200,.6)';x.lineWidth=1.6*s;x.beginPath();x.arc(c[0]+Math.cos(a)*d*.5,c[1]+Math.sin(a)*d*.5,(10+r()*14)*s,r()*6,r()*6+2);x.stroke()}x.globalAlpha=1}});
+  x.restore();x.font='700 14px Montserrat,sans-serif';x.fillStyle='#11314a';x.textAlign='left';x.fillText(t<1.6?'Бронхиола альвеолалар шоғырымен аяқталады':'Альвеолаларды қылтамырлар торы қоршайды',14,h-16)}});
+
+/* ---- 10 oxygen journey (SVG camera) ---- */
+function journeyScene(){const r=rng(21);let tree='',leaves='';const route=[];const BR=[];
+ const lungsIn=(x,y,side)=>{const c=side<0?[380,1120]:[700,1120];const a=(x-c[0])/150,b=(y-c[1])/230;return a*a+b*b<1};
+ function br(x,y,ang,len,w,d,side,onR){let ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;let k=0;while(!lungsIn(ex,ey,side)&&k<10&&d>0){const c=side<0?[380,1120]:[700,1120];const ta=Math.atan2(c[1]-y,c[0]-x);ang=ang+(ta-ang)*.35;ex=x+Math.cos(ang)*len;ey=y+Math.sin(ang)*len;k++}
+  BR.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke-width="${w.toFixed(1)}"/>`);if(onR)route.push([ex,ey,d]);
+  if(d>=6){leaves+=[...Array(5)].map(()=>`<circle cx="${(ex+(r()-.5)*7).toFixed(1)}" cy="${(ey+(r()-.5)*7).toFixed(1)}" r="${(2.2+r()*1.4).toFixed(1)}"/>`).join('');return}
+  const sp=.42+r()*.15;br(ex,ey,ang-sp,len*.76,w*.7,d+1,side,onR&&d%2===0);br(ex,ey,ang+sp,len*.76,w*.7,d+1,side,onR&&d%2===1)}
+ br(540,905,Math.PI*.68,110,20,0,-1,true);br(540,905,Math.PI*.24,130,18,0,1,false);
+ const L=route[route.length-1];const al=[L[0]-6,L[1]+9];
+ const alvCl=[[0,0],[9,-5],[-8,-6],[5,9],[-9,6],[12,4],[-2,-12]].map(([dx,dy],i)=>`<circle cx="${al[0]+dx}" cy="${al[1]+dy}" r="${i?5.2:7}" fill="url(#jalv)" stroke="#d97a8c" stroke-width=".5"/>`).join('');
+ const capP=[[al[0]-22,al[1]+2],[al[0]-12,al[1]+8],[al[0],al[1]+10.5],[al[0]+12,al[1]+8],[al[0]+24,al[1]+12],[al[0]+40,al[1]+24]];
+ const markup=`<defs><radialGradient id="jalv" cx=".35" cy=".35"><stop offset="0" stop-color="#ffeef2"/><stop offset=".7" stop-color="#f2a8b6"/><stop offset="1" stop-color="#d97a8c"/></radialGradient><radialGradient id="jlung" cx=".4" cy=".35"><stop offset="0" stop-color="#fbd3da"/><stop offset="1" stop-color="#eda1af"/></radialGradient><linearGradient id="jcapg" x1="0" x2="1"><stop offset="0" stop-color="#7a1626"/><stop offset="1" stop-color="#ef3b4b"/></linearGradient></defs>
+ <g transform="translate(200 0)">${headArt('j')}</g>
+ <path d="M524 720L556 720L556 900L524 900Z" fill="#fde7ea" stroke="#e8909c" stroke-width="3"/><g fill="#eef4fa" stroke="#a9c3da">${[...Array(11)].map((_,i)=>`<rect x="551" y="${726+i*16}" width="12" height="9" rx="3"/>`).join('')}</g>
+ <path d="M380 880C300 900 240 1000 232 1150C226 1270 270 1345 380 1345C470 1345 512 1300 515 1200L520 930C505 895 440 870 380 880Z" fill="url(#jlung)" opacity=".55" stroke="#e88a9a" stroke-width="3"/>
+ <path d="M700 880C780 900 840 1000 848 1150C854 1270 810 1345 700 1345C640 1345 600 1310 598 1260C640 1230 640 1150 590 1120L562 930C575 895 640 870 700 880Z" fill="url(#jlung)" opacity=".55" stroke="#e88a9a" stroke-width="3"/>
+ <g stroke="#e58f9e" stroke-linecap="round" fill="none">${BR.join('')}</g><g fill="#f3a8b6">${leaves}</g>
+ <g>${alvCl}<path id="jcp" d="M${capP.map(p=>p.join(' ')).join('L')}" stroke="url(#jcapg)" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".9"/></g>
+ <g font-family="Montserrat,sans-serif" font-weight="700" fill="#11314a"><text x="250" y="1380" font-size="30">Оң жақ өкпе</text><text x="640" y="1380" font-size="30">Сол жақ өкпе</text><text x="570" y="820" font-size="22">Кеңірдек</text><text x="${al[0]+14}" y="${al[1]-12}" font-size="3.2">Альвеолалар</text><text x="${al[0]+16}" y="${al[1]+22}" font-size="2.8" fill="#8e1b2c">Қылтамыр</text></g><g id="jrbc"></g><g id="jmol"></g>`;
+ return{markup,route,al,capP}}
+function FallbackSVG(){return`<svg class="full" viewBox="150 0 800 1420" preserveAspectRatio="xMidYMid meet">${journeyScene().markup.replace(/(id="|#)j/g,'$1fb')}</svg>`}
+const J_ST=[['Мұрын қуысы','Ауа тазарады, жылынады және ылғалданады.'],['Мұрын-жұтқыншақ','Мұрын қуысының артқы бөлігі жұтқыншаққа ашылады.'],['Жұтқыншақ','Ауа мен тағамның ортақ жолы; ауа көмейге бұрылады.'],['Көмей','Көмей қақпашығы ашық; ауа дауыс байламдарының арасынан өтеді.'],['Кеңірдек','Шеміршекті сақиналар түтікті ашық ұстайды.'],['Бронхылар','Кеңірдек екі бронхыға бөлінеді; біз оң жақ өкпеге бұрыламыз.'],['Бронхиолалар','Ең жіңішке тармақтар ауаны альвеолаларға жеткізеді.'],['Альвеолалар','Жұқа қабырғалы көпіршіктер қылтамырлар торымен қоршалған.'],['Қан','Оттек альвеола қабырғасы арқылы қанға өтіп, эритроцитпен бірге мүшелерге тасымалданады.']];
+App.reg('sayakhat',{init(sec){this.svg=svgStage(sec,'0 0 600 700');const S=journeyScene();this.svg.innerHTML=S.markup;this.S=S;
+  const head=[[790,300],[740,312],[700,316],[660,300],[620,290],[570,286],[528,292],[506,300],[492,350],[492,405],[510,450],[528,474],[536,505],[540,560],[540,720],[540,905]];const tree=S.route.map(p=>[p[0],p[1]]);const a=S.al;const cap=S.capP;
+  const pts=[...head,...tree,[a[0],a[1]],[a[0]+1,a[1]+6],cap[2],cap[3],cap[4],cap[5]];this.poly=Poly(pts);const iTree=head.length;
+  const idx=[4,7,9,12,14,iTree,iTree+4,iTree+tree.length,iTree+tree.length+2];this.stS=idx.map(i=>this.poly.sOf(i));this.zw=[260,240,280,190,300,560,220,70,46];this.capPoly=Poly(cap);
+  $('#jRoute').innerHTML=J_ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('<span class="ar">→</span>');$('#jRoute').onclick=e=>{const b=e.target.closest('button');if(b)this.jump(+b.dataset.i)};
+  $('#jStart').onclick=()=>{this.s=0;this.play=true;this.wait=false;this.hold=0;this.btns()};$('#jStop').onclick=()=>{this.play=false;this.btns()};$('#jCont').onclick=()=>{this.play=true;this.wait=false;this.btns()};$('#jRe').onclick=()=>{this.s=0;this.last=-1;this.play=true;this.wait=false;this.btns()};
+  $('#jNext').onclick=()=>this.jump(Math.min(8,this.stage+1));$('#jPrev').onclick=()=>this.jump(Math.max(0,this.stage-1));$('#jAuto').onclick=()=>this.setManual(false);$('#jManual').onclick=()=>this.setManual(true);group('#jSpd',s=>this.spd=+s);this.spd=1;this.cam=null;this.molRbc=0},
+ setManual(m){this.manual=m;$('#jAuto').classList.toggle('on',!m);$('#jManual').classList.toggle('on',m)},teacher(t){this.setManual(t)},
+ btns(){$('#jStart').classList.toggle('on',false);$('#jStop').classList.toggle('on',!this.play);$('#jCont').classList.toggle('on',this.play)},
+ jump(i){this.stage=i;this.s=this.stS[i];this.last=i;this.wait=this.manual;this.play=!this.manual;this.hold=this.manual?0:1.8;this.btns();this.showStage(i)},
+ showStage(i){setInfo('#jInfo',`<span class="num">${i+1}</span>${J_ST[i][0]}`,`<p>${J_ST[i][1]}</p>${this.manual?'<p class="note">«Келесі кезең» батырмасын басыңыз.</p>':''}`);$('#jCap').innerHTML=`<b>${J_ST[i][0]}</b> – ${J_ST[i][1]}`;$$('#jRoute button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i)})},
+ enter(){this.setManual(App.teacher);this.s=0;this.last=-1;this.stage=0;this.play=true;this.wait=false;this.hold=0;this.cam=null;this.btns();setInfo('#jInfo','Саяхат басталды','<p>Оттек молекуласы ауамен бірге мұрын тесігіне жақындап келеді.</p>');$('#jCap').innerHTML='';$$('#jRoute button').forEach(b=>b.classList.remove('on','done'))},
+ update(dt){const st=this.stS;if(this.hold>0){this.hold-=dt;if(this.hold<=0&&!this.manual)this.play=true}
+  if(this.play&&!this.wait&&this.hold<=0){const near=Math.min(...st.map(v=>Math.abs(v-this.s)));const v=.016*this.spd*(.25+.75*smooth(0,.03,near))*(this.s>st[6]?.45:1);const ns=Math.min(1,this.s+v*dt);
+   const nx=st.findIndex((v,i)=>i>this.last&&v<=ns&&v>this.s-1e-6);if(nx>=0){this.s=st[nx];this.last=nx;this.stage=nx;this.showStage(nx);if(this.manual){this.play=false;this.wait=true;this.btns()}else this.hold=1.8}else this.s=ns;
+   if(this.s>=1){this.play=false;this.btns();$('#jCap').innerHTML='<b>Саяхат аяқталды!</b> Оттек қанмен бірге ағзаның барлық жасушаларына жеткізіледі.'}}
+  $('#jProg').style.width=(this.s*100)+'%';
+  // camera
+  let w=this.zw[0];for(let i=0;i<st.length-1;i++){if(this.s>=st[i]&&this.s<=st[i+1]){w=lerp(this.zw[i],this.zw[i+1],smooth(st[i],st[i+1],this.s));break}}if(this.s>st[8])w=this.zw[8];if(this.s<st[0])w=lerp(340,this.zw[0],this.s/st[0]);
+  const[mx,my]=this.poly.at(this.s);const box=this.svg.getBoundingClientRect();const asp=box.height/box.width||.8;const tgt={x:mx,y:my,w};if(!this.cam)this.cam={...tgt};const k=Math.min(1,dt*3);this.cam.x=lerp(this.cam.x,tgt.x,k);this.cam.y=lerp(this.cam.y,tgt.y,k);this.cam.w=Math.exp(lerp(Math.log(this.cam.w),Math.log(tgt.w),k));const h=this.cam.w*asp;this.svg.setAttribute('viewBox',`${this.cam.x-this.cam.w/2} ${this.cam.y-h/2} ${this.cam.w} ${h}`);
+  // rbc on capillary
+  const t=App.t,rs=[];for(let i=0;i<5;i++){const s=((t*.08+i/5)%1);const[x,y]=this.capPoly.at(s);rs.push(`<ellipse cx="${x}" cy="${y}" rx="1.9" ry="1.2" fill="${mixC('#7a1626','#ef3b4b',s)}"/>`)}$('#jrbc').innerHTML=rs.join('');
+  const sc=this.cam.w/300;const comp=[];if(this.s<st[7])for(let i=1;i<6;i++){const q=this.poly.at(clamp(this.s-i*.004*(1+i%2)));comp.push(`<circle cx="${q[0]+Math.sin(t*2+i)*3*sc}" cy="${q[1]+Math.cos(t*2+i)*3*sc}" r="${3.2*sc}" fill="#8fd0ff" opacity=".8"/>`)}
+  const R=5.5*sc;$('#jmol').innerHTML=comp.join('')+`<circle cx="${mx}" cy="${my}" r="${R*2.2}" fill="#2f9bff" opacity=".18"/><circle cx="${mx}" cy="${my}" r="${R}" fill="#2f9bff" stroke="#fff" stroke-width="${R*.25}"/><text x="${mx}" y="${my+R*.35}" font-size="${R}" font-weight="800" fill="#fff" text-anchor="middle" font-family="Montserrat,sans-serif">O₂</text>`;App.flow=this.play?.25:0}});
+
+/* ---- 14 regulation ---- */
+App.reg('rettelu',{init(sec){this.svg=svgStage(sec,'0 0 600 700');const ribs=[...Array(6)].map((_,i)=>{const y=270+i*34;return`<path d="M300 ${y}C250 ${y-10} 170 ${y+5} 150 ${y+40}" /><path d="M300 ${y}C350 ${y-10} 430 ${y+5} 450 ${y+40}"/>`}).join('');
+  this.svg.innerHTML=`<defs><radialGradient id="rgl"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient><radialGradient id="rlu" cx=".4" cy=".35"><stop offset="0" stop-color="#fbd3da"/><stop offset="1" stop-color="#eda1af"/></radialGradient></defs>
+  <path d="M300 22C352 22 382 60 382 105C382 150 350 175 330 190L330 225C380 232 450 240 470 290L475 520C470 580 420 610 300 615C180 610 130 580 125 520L130 290C150 240 220 232 270 225L270 190C250 175 218 150 218 105C218 60 248 22 300 22Z" fill="#eaf5fe" stroke="#b9d7ee" stroke-width="3"/>
+  <ellipse cx="300" cy="92" rx="66" ry="52" fill="#f3d6df" stroke="#d9a7b6" stroke-width="2"/><path d="M285 140L315 140L310 185L290 185Z" fill="#efc9d4" stroke="#d9a7b6"/><circle cx="300" cy="166" r="34" fill="url(#rgl)" id="rmedg"/><circle cx="300" cy="166" r="9" fill="#ffd34d" stroke="#fff" stroke-width="2" id="rmed"/>
+  <path d="M300 185L300 560" stroke="#f0d47a" stroke-width="9" stroke-linecap="round"/>
+  <g id="rlung"><path d="M285 250C230 250 185 300 180 380C176 440 200 470 250 470C280 470 290 450 290 420Z" fill="url(#rlu)" stroke="#e88a9a" stroke-width="3"/><path d="M315 250C370 250 415 300 420 380C424 440 400 470 350 470C330 470 312 455 312 430L325 400C340 380 330 360 312 350Z" fill="url(#rlu)" stroke="#e88a9a" stroke-width="3"/></g>
+  <path d="M300 200L300 250M300 250L262 290M300 250L338 290" stroke="#e58f9e" stroke-width="7" stroke-linecap="round"/>
+  <g id="rribs" fill="none" stroke="#d6c7ad" stroke-width="7" stroke-linecap="round" opacity=".8">${ribs}</g>
+  <path id="rdia" d="M150 470Q225 400 300 440Q375 400 450 470" fill="none" stroke="#c9555c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M330 420C360 380 350 260 345 205" fill="none" stroke="#e2384d" stroke-width="8" stroke-linecap="round" opacity=".75"/><circle cx="345" cy="210" r="7" fill="#9b5cf2" stroke="#fff" stroke-width="2"/><g id="rco2"></g>
+  <path id="rn1" d="M300 215C255 260 230 330 225 445" fill="none" stroke="#14ad8d" stroke-width="3" stroke-dasharray="6 5"/><path id="rn2" d="M300 215C345 260 370 330 375 445" fill="none" stroke="#14ad8d" stroke-width="3" stroke-dasharray="6 5"/>
+  <path id="rn3" d="M300 300C260 296 210 305 170 330" fill="none" stroke="#14ad8d" stroke-width="3" stroke-dasharray="6 5"/><path id="rn4" d="M300 340C340 336 390 345 430 370" fill="none" stroke="#14ad8d" stroke-width="3" stroke-dasharray="6 5"/>
+  <path id="rn0" d="M345 210C335 195 320 178 305 170" fill="none" stroke="#9b5cf2" stroke-width="3" stroke-dasharray="4 4"/><g id="rimp"></g>
+  <g font-family="Montserrat,sans-serif" font-weight="700" font-size="15" fill="#11314a"><text x="395" y="60">Ми</text><path d="M366 70L390 62" stroke="#1d8bea"/><text x="360" y="172">Тыныс алу орталығы</text><text x="360" y="190" font-size="12" fill="#3d5a72">(сопақша ми)</text><path d="M310 166L356 168" stroke="#1d8bea"/><text x="455" y="215" font-size="13">Қан тамыры</text><path d="M353 212L452 212" stroke="#1d8bea"/><text x="20" y="335" font-size="13">Қабырғааралық</text><text x="20" y="351" font-size="13">бұлшықеттерге</text><text x="460" y="500" font-size="14">Көкет</text><path d="M430 465L458 494" stroke="#1d8bea"/><text x="20" y="420" font-size="13" fill="#0b7d66">Жүйке жолдары</text></g>`;
+  this.n=[1,2,3,4].map(i=>$('#rn'+i)).map(p=>({p,L:p.getTotalLength()}));this.n0=$('#rn0');this.c=.15;this.a=.3;this.tt=-1;this.ph=0;this.imp=[];
+  $('#regGo').onclick=()=>{this.tt=0};$('#regReset').onclick=()=>{this.tt=-1;this.c=.15;this.a=.3}},
+ enter(){this.tt=-1;this.c=.15;this.a=.3;$('#regCap').innerHTML='«CO₂ мөлшерін арттыру» батырмасын басыңыз.'},
+ update(dt){const T=this.tt;let cap=null;if(T>=0){this.tt+=dt;if(T<3){this.c=lerp(.15,1,T/3);cap='1. Қандағы CO₂ мөлшері артты (мысалы, дене жұмысы кезінде).'}else if(T<4.5)cap='2. Қан құрамының өзгерісі сопақша мидағы тыныс алу орталығына әсер етеді.';else if(T<7)cap='3. Тыныс алу орталығы белсенді жұмыс істеп, жүйке импульстерін жиі жібереді.';else if(T<16){this.c=Math.max(.15,this.c-dt*.09);cap=this.c>.4?'4. Көкет пен қабырғааралық бұлшықеттер жиі жиырылады – тыныс жиілейді, артық CO₂ шығарылады.':'5. CO₂ қалыпқа жақындаған сайын тыныс алу жиілігі де қалыпқа келеді.'}else{this.tt=-1;cap='Тыныс алу қалыпты деңгейге оралды.'}}
+  if(cap)$('#regCap').innerHTML=cap;const ta=.3+.7*smooth(.15,.9,this.c)*(T>=0&&T<3.5?smooth(1.5,3.5,T):1);this.a+=(ta-this.a)*Math.min(1,dt*1.2);const rate=17+18*smooth(.3,1,this.a);
+  $('#regC').textContent=this.c>.5?'жоғары':this.c>.25?'артқан':'қалыпты';$('#regCb').style.width=(15+80*this.c)+'%';$('#regAb').style.width=(this.a*100)+'%';$('#regR').textContent=Math.round(rate);
+  const prev=this.ph%1;this.ph+=dt*rate/60;const ph=this.ph%1;if(ph<prev)this.n.forEach(n=>this.imp.push({n,t:0}));const b=breathB(ph)*(.6+.4*this.a);
+  $('#rlung').setAttribute('transform',`translate(300 360) scale(${1+.06*b} ${1+.05*b}) translate(-300 -360)`);$('#rdia').setAttribute('d',`M150 ${470+8*b}Q225 ${400+40*b} 300 ${440+25*b}Q375 ${400+40*b} 450 ${470+8*b}`);$('#rribs').setAttribute('transform',`translate(0 ${-6*b})`);
+  $('#rmed').setAttribute('r',8+6*this.a);$('#rmedg').setAttribute('r',20+40*this.a);$('#rmedg').setAttribute('opacity',.4+.6*this.a);
+  let s='';this.imp=this.imp.filter(i=>{i.t+=dt*1.4;if(i.t>1)return false;const p=i.n.p.getPointAtLength(i.t*i.n.L);s+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="#14ad8d" stroke="#fff" stroke-width="2"/>`;return true});
+  if(T>=1.5&&T<4.5){const k=((T-1.5)/1.2)%1;const p=this.n0.getPointAtLength(k*this.n0.getTotalLength());s+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="#9b5cf2" stroke="#fff" stroke-width="2"/>`}$('#rimp').innerHTML=s;
+  const n=Math.round(this.c*14);let co='';for(let i=0;i<n;i++){const k=((App.t*.25+i/14)%1);const y=lerp(420,215,k),x=lerp(330,345,k)+Math.sin(i*3+App.t*2)*3;co+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#9b5cf2" stroke="#fff"/>`}$('#rco2').innerHTML=co;App.flow=(b-(this.b||0))/dt*.3;this.b=b}});
+
+/* ---- 15 protective reflexes ---- */
+const RF={sneeze:{name:'Түшкіру',info:'Түшкіру – мұрын қуысының қорғаныш рефлексі. Шаң, тозаң немесе өткір иіс мұрынның шырышты қабатын тітіркендіргенде пайда болады. Ауа мұрын арқылы жылдам шығып, бөлшектерді сыртқа алып кетеді.',steps:['Шаң бөлшектері мұрын қуысына енеді','Бөлшектер шырышты қабатты тітіркендіреді','Тітіркену туралы сигнал миға жетеді','Терең дем алынады','Ауа мен бөлшектер мұрын арқылы жылдам шығарылады']},
+ cough:{name:'Жөтелу',info:'Жөтелу – көмей, кеңірдек және бронхылардың қорғаныш рефлексі. Бөгде бөлшек немесе шырыш тыныс алу жолдарын тітіркендіргенде, ауа ауыз арқылы күшпен шығарылып, жолдарды тазартады.',steps:['Бөгде бөлшек көмей мен кеңірдекке түседі','Тыныс алу жолдарының шырышты қабаты тітіркенеді','Терең дем алынады','Дауыс саңылауы жабылып, өкпеде қысым артады','Саңылау кенет ашылып, ауа ауыздан күшпен шығарылады']}};
+App.reg('reflex',{init(sec){this.svg=svgStage(sec,'200 150 420 520');this.svg.innerHTML=headArt('x');this.m='sneeze';this.slow=false;group('#rfModes',m=>{this.m=m;this.restart()});$('#rfRun').onclick=()=>this.restart();$('#rfSlow').onclick=()=>{this.slow=!this.slow;$('#rfSlow').classList.toggle('on',this.slow)};
+  $('#rfSteps').onclick=e=>{const li=e.target.closest('li');if(li){this.t=[...li.parentNode.children].indexOf(li)*1.6+.01}};
+  this.nose=Poly([[600,300],[515,312],[488,316],[440,292],[380,286],[330,292],[302,305],[290,350],[292,410],[300,445],[326,472],[336,510],[340,560],[340,720]]);this.mouth=Poly([[600,372],[492,362],[440,356],[380,354],[340,370],[312,410],[304,445],[326,472],[336,510],[340,560],[340,720]])},
+ restart(){this.t=0;this.P=[];this.burst=[];const R=RF[this.m];$('#rfSteps').innerHTML=R.steps.map(s=>`<li>${s}</li>`).join('');setInfo('#rfInfo',R.name,`<p>${R.info}</p><p class="note">Рефлекс – ағзаның тітіркендіргішке жүйке жүйесі арқылы жауап беруі.</p>`)},
+ enter(){setGroup('#rfModes',this.m);this.restart()},
+ update(dt){this.t+=dt*(this.slow?.35:1);const t=this.t,sn=this.m==='sneeze',k=Math.min(4,Math.floor(t/1.6)),u=(t%1.6)/1.6;if(t>10){this.restart();return}
+  $$('#rfSteps li').forEach((li,i)=>{li.classList.toggle('on',i===k&&t<8);li.classList.toggle('done',i<k||t>=8)});$('#rfCap').innerHTML=t<8?`<b>${k+1}.</b> ${RF[this.m].steps[k]}`:'<b>Тыныс алу жолдары тазартылды.</b>';
+  const out=[],fx=[];const spot=sn?[430,300]:[340,580];const dust=sn?.2:.62;const path=sn?this.nose:this.mouth;
+  if(k===0){for(let i=0;i<6;i++){const s=Math.min(dust,u*dust*1.1-i*.012);if(s>0){const[x,y]=path.at(s);out.push({x:x+(i%3-1)*4,y:y+(i%2)*4,r:4,c:'#9a6b2f'})}}}
+  else if(k<4||(k===4&&u<.05)){for(let i=0;i<6;i++){out.push({x:spot[0]+(i%3-1)*5,y:spot[1]+(i%2)*5,r:4,c:'#9a6b2f'})}}
+  if(k>=1&&k<=3)fx.push(`<circle cx="${spot[0]}" cy="${spot[1]}" r="${22+8*Math.sin(t*10)}" fill="url(#xgl)" opacity=".9"/>`);
+  if(k===2){const P=Poly([spot,[300,300],[250,340],[232,336]]);const q=P.at(u);out.push({x:q[0],y:q[1],r:6,c:'#ffd23f',st:'#fff',sw:2})}
+  $('#xmed').setAttribute('opacity',k===2?1:0);
+  if(k===3){for(let i=0;i<14;i++){const s=((u*.9+i/14)%1)*.9;const[x,y]=(sn?this.nose:this.mouth).at(s);out.push({x,y,r:3.5,c:'#3c9cff',o:.85})}}
+  const closed=!sn&&k===3&&u>.55||(!sn&&k===4&&u<.15);$('#xfolds').setAttribute('transform',closed?'translate(0 0) scale(1)':'');$('#xfolds path').setAttribute('fill',closed?'#e2384d':'#fbf3f1');
+  if(!sn&&k===3&&u>.55){fx.push(`<g transform="translate(470 610)"><rect x="0" y="0" width="90" height="16" rx="8" fill="#fff" stroke="#c9d9e8"/><rect x="2" y="2" width="${86*smooth(.55,1,u)}" height="12" rx="6" fill="#9b5cf2"/><text x="45" y="34" font-size="12" font-weight="700" text-anchor="middle" fill="#11314a" font-family="Montserrat,sans-serif">қысым артады</text></g>`)}
+  if(k===4){if(!this.burst.length){for(let i=0;i<40;i++)this.burst.push({s:Math.random()*.3,a:(Math.random()-.5)*.9,v:1.4+Math.random(),d:i<6})}
+   this.burst.forEach(b=>{const pp=sn?this.nose:this.mouth;const s=1-Math.min(1,(u*b.v*1.2)+b.s*(1-u));let x,y;if(s>0){[x,y]=pp.at(s*.5)}else{const ex=sn?[515,312]:[495,368];const d=(-s)*600;x=ex[0]+d*Math.cos(b.a);y=ex[1]+d*Math.sin(b.a)}out.push({x,y,r:b.d?4.5:3.2,c:b.d?'#9a6b2f':'#b07cff',o:.9})})}
+  $('#xfx').innerHTML=fx.join('');$('#xpt').innerHTML=dots(out);App.flow=k===3?.5:k===4?-1:0}});
+
+/* ===== 3D sections ===== */
+const breathB=ph=>ph<.4?ease(ph/.4):1-ease((ph-.4)/.6);
+function stageOf(sec){return sec.querySelector('.stage')}
+function fallback(sec,what){const st=stageOf(sec);if(st.querySelector('.fallback'))return;const d=document.createElement('div');d.className='fallback';d.innerHTML=`<div style="width:100%;height:100%;display:grid;grid-template-rows:1fr auto"><div style="position:relative">${FallbackSVG()}</div><p class="note" style="margin:6px">Бұл құрылғыда WebGL (3D графика) қолжетімсіз, сондықтан ${what||'3D модельдің'} орнына схемалық сурет көрсетілді.</p></div>`;st.appendChild(d);st.querySelector('.kind').textContent='Схема (WebGL жоқ)'}
+function setInfo(sel,h,txt){const e=$(sel);if(e)e.innerHTML=(h?`<h2>${h}</h2>`:'')+txt}
+const BODY_KEYS=['nasal','phar','lar','trach','rings','epi','esoph','bronchi','alv','lungR','lungL','heart','spine','ribs','muscles','diaph','shell','brain','medulla','particles','arrows'];
+function bodyReset(w,vis={}){const G=w.G;BODY_KEYS.forEach(k=>{G[k].visible=vis[k]??!['alv','brain','medulla','arrows'].includes(k);if(k!=='particles'&&k!=='arrows')W3.op(G[k],1);W3.glow(G[k],0)});W3.op(G.shell,.55);G.shellMat.uniforms.uG.value=0;W3.paintLobes(G.lungGeo[0],.15);W3.paintLobes(G.lungGeo[1],.15);
+ G.bronchi.children.forEach(m=>{m.visible=true});G.trach.material.side=W3.T.FrontSide;G.epi.rotation.x=-.35;G.particles.material.size=.075;Object.assign(w.st,{ribs:0,diaph:0,lung:0,shell:0,muscle:0,air:0,airDir:1});G.mMat.emissive.setRGB(0,0,0);w.apply()}
+function breathAll(w,b,db){const s=w.st;s.ribs=s.diaph=s.lung=s.shell=b;s.air=b;s.muscle=db>0?b:0;s.airDir=db>=0?1:-1;w.apply()}
+
+/* ---- 01 home ---- */
+App.reg('basty',{init(sec){this.st=stageOf(sec);$('#startTrip').onclick=()=>{if(!W3.ok)return App.go(1);W3.fly(W3.V(.5,3.95,1.9),W3.V(0,3.8,.45),1.5,()=>App.go(1))}},
+ enter(sec){if(!W3.ok)return fallback(sec);const w=W3.use('body',this.st,{pos:W3.V(3.6,2.2,11.2),tgt:W3.V(0,1.15,0)});this.w=w;bodyReset(w,{muscles:false});W3.op(w.G.ribs,.35);W3.op(w.G.lungR,.82);W3.op(w.G.lungL,.82);w.G.lungR.renderOrder=w.G.lungL.renderOrder=5;
+  W3.setLabels([['Мұрын қуысы',[0,3.86,.5],'r'],['Жұтқыншақ',[0,3.4,-.18],'r'],['Көмей',[0,2.72,.18],'r'],['Кеңірдек',[0,1.9,.11],'r'],['Бронхылар',[.35,.8,.04],'r'],['Өкпе',[-1.15,.3,.45],'l'],['Көкет',[.7,-.95,.45],'r']].map(([t,p,s])=>({text:t,at:W3.V(...p),side:s})));this.t=0;this.b=0},
+ update(dt){if(!this.w)return;this.t+=dt;const b=breathB((this.t/5.2)%1);const db=b-this.b;this.b=b;breathAll(this.w,b,db);App.flow=db/dt*.4},leave(){W3.release()}});
+
+/* ---- 02 structure ---- */
+const PARTS=[
+ ['nasal','Мұрын қуысы','Мұрын қалқасы оны оң және сол жақ бөлікке бөледі. Ішкі беті шырышты қабықпен, кірпікшелі эпителиймен көмкерілген, қан тамырларына бай.','Ауаны қабылдайды, тазартады, жылытады және ылғалдандырады.',['nasal'],[1.5,.3,1.5]],
+ ['phar','Жұтқыншақ','Мұрын және ауыз қуыстарын көмеймен және өңешпен жалғайтын бұлшықетті түтік.','Тыныс алу және асқорыту жолдарының ортақ бөлімі: ауа көмейге, тағам өңешке өтеді.',['phar'],[1.7,.2,1.2]],
+ ['epi','Көмей қақпашығы','Көмейдің кіреберісінде орналасқан серпімді шеміршекті қақпақ.','Жұтыну кезінде көмейдің кіреберісін жауып, тағамның тыныс алу жолына түсуіне жол бермейді.',['epi'],[1.0,.25,.9]],
+ ['lar','Көмей','Бірнеше шеміршектен құралған түтік; ішінде дауыс байламдары орналасқан.','Ауаны кеңірдекке өткізеді, дыбыс түзілуіне қатысады.',['lar'],[1.3,.2,1.3]],
+ ['trach','Кеңірдек','Көмейдің жалғасы, өңештің алдында орналасқан түтік. Төменгі жағында екі бронхыға бөлінеді.','Ауаны көмейден бронхыларға өткізеді.',['trach'],[1.8,.2,2.2]],
+ ['lungR','Оң жақ өкпе','Үш бөліктен тұрады, сол жақ өкпеден көлемдірек.','Ауадағы оттек қанға өтеді, ал көмірқышқыл газы қаннан бөлініп шығады.',['lungR'],[-2.2,.5,3.4]],
+ ['bronchi','Бронхылар','Кеңірдектің екі тармағы; өкпе ішінде ұсақ бронхыларға және бронхиолаларға тармақталады.','Ауаны өкпенің барлық бөліктеріне жеткізеді.',['bronchi'],[.6,.4,3.2]],
+ ['lungL','Сол жақ өкпе','Екі бөліктен тұрады; жүрек сол жаққа ығыса орналасқандықтан, кішілеу.','Оң жақ өкпемен бірге газ алмасуды жүзеге асырады.',['lungL'],[2.2,.5,3.4]],
+ ['muscles','Қабырғааралық бұлшықеттер','Қабырғалардың арасында орналасқан бұлшықеттер.','Жиырылғанда қабырғаларды көтереді; босаңсығанда қабырғалар төмен түседі.',['muscles'],[-2.4,.3,2.6]],
+ ['rings','Кеңірдектің жартылай шеміршекті сақинасы','Артқы жағы ашық, «С» әрпі тәрізді шеміршек. Артқы жұмсақ бөлігі өңешке тиіп тұрады.','Кеңірдектің қабысып қалуына жол бермей, ауаның еркін өтуін қамтамасыз етеді.',['rings'],[1.1,.15,1.3]],
+ ['ribs','Қабырға','Омыртқа жотасымен және төс сүйегімен байланысқан доға тәрізді сүйектер; кеуде қуысының қабырғасын түзеді.','Өкпе мен жүректі қорғайды, тыныс алу қозғалысына қатысады.',['ribs','spine'],[2.6,.8,4.2]],
+ ['diaph','Көкет','Кеуде қуысын құрсақ қуысынан бөліп тұратын күмбез тәрізді жалпақ бұлшықет.','Жиырылғанда жазылып, төмен түседі – кеуде қуысының көлемі ұлғаяды.',['diaph'],[1.8,1.4,3.4]]];
+App.reg('qurylys',{init(sec){this.st=stageOf(sec);this.sel=null;this.breath=true;
+  $('#partList').innerHTML=PARTS.map((p,i)=>`<button class="btn" data-k="${p[0]}" style="min-height:38px;padding:0 10px;font-size:14px"><b style="color:var(--blue2)">${i+1}</b> ${p[1]}</button>`).join('');
+  $('#partList').onclick=e=>{const b=e.target.closest('button');b&&this.pick(b.dataset.k)};$('#partsReset').onclick=()=>this.pick(null);
+  sec.querySelector('[data-act=breath]').onclick=e=>{this.breath=!this.breath;e.currentTarget.classList.toggle('on',this.breath)};sec.querySelector('[data-act=breath]').classList.add('on');
+  sec.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on'),l=b.dataset.layer;if(!this.w)return;if(l==='labels'){this.st.querySelector('[data-z=lbl]').click();return}if(l==='ribs'){this.w.G.ribs.visible=this.w.G.spine.visible=on}else this.w.G[l].visible=on});
+  sec.querySelector('[data-opacity=shell]').oninput=e=>{if(this.w)W3.op(this.w.G.shell,e.target.value/100*1.4)}},
+ enter(sec){if(!W3.ok)return fallback(sec);const w=W3.use('body',this.st,{pos:W3.V(3.8,1.8,10.4),tgt:W3.V(0,1.0,0)});this.w=w;bodyReset(w,{particles:false});W3.op(w.G.shell,.49);
+  sec.querySelectorAll('[data-layer]').forEach(b=>b.classList.add('on'));sec.querySelector('[data-opacity=shell]').value=35;
+  const G=w.G,rib=G.ribArr.find(r=>r.userData.i===5&&r.userData.s===1),ribR=G.ribArr.find(r=>r.userData.i===6&&r.userData.s===-1),ribR2=G.ribArr.find(r=>r.userData.i===5&&r.userData.s===-1);const ring=G.rings.children[6];
+  const A={nasal:()=>W3.V(0,3.86,.48),phar:()=>W3.V(0,3.35,-.18),epi:()=>W3.V(0,2.95,.05),lar:()=>W3.V(0,2.68,.25),trach:()=>W3.V(0,2.05,.11),lungR:()=>W3.V(-1.2,.45,.5),bronchi:()=>W3.V(.36,.78,.04),lungL:()=>W3.V(1.18,.45,.45),
+   muscles:()=>ribR2.userData.cv.getPointAt(.62).clone().applyMatrix4(ribR2.matrix).lerp(ribR.userData.cv.getPointAt(.62).clone().applyMatrix4(ribR.matrix),.5),rings:()=>ring.position.clone().add(W3.V(0,0,.1)),ribs:()=>rib.userData.cv.getPointAt(.66).clone().applyMatrix4(rib.matrix),diaph:()=>W3.V(.62,-.92,.42)};this.A=A;
+  W3.setLabels(PARTS.map((p,i)=>({text:p[1],num:i+1,at:A[p[0]],key:p[0],side:['nasal','phar','epi','lar','trach','lungL','bronchi','rings','diaph'].includes(p[0])?'r':'l',click:L=>this.pick(L.key)})));
+  W3.onPick=k=>this.pick(k);this.pick(null,true);this.t=0;this.b=0},
+ pick(k,silent){if(k&&!PARTS.some(p=>p[0]===k))return;this.sel=k;const w=this.w;$$('#partList button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  if(!k){setInfo('#partInfo','Мүшені таңдаңыз','<p>Модельдегі нөмірлі белгілердің бірін немесе мүшенің өзін басыңыз. Мұнда оның құрылысы мен қызметі көрсетіледі.</p>');if(w){BODY_KEYS.forEach(q=>{if(!['shell','particles','arrows','alv','brain','medulla'].includes(q))W3.op(w.G[q],1);W3.glow(w.G[q],0)});W3.op(w.G.shell,.49);if(!silent)W3.fly(W3.home.pos,W3.home.tgt,1)}this._lab();return}
+  const i=PARTS.findIndex(p=>p[0]===k),p=PARTS[i];setInfo('#partInfo','',`<h2><span class="num">${i+1}</span>${p[1]}</h2><div class="k">Құрылысы</div><p>${p[2]}</p><div class="k">Қызметі</div><p>${p[3]}</p>`);
+  if(!w)return;BODY_KEYS.forEach(q=>{if(['particles','arrows','alv','brain','medulla'].includes(q))return;const on=p[4].includes(q);W3.op(w.G[q],q==='shell'?.15:on?1:.1);W3.glow(w.G[q],0)});
+  if(['nasal','phar','epi','lar','trach','rings'].includes(k)){W3.op(w.G.trach,k==='rings'?.35:k==='trach'?1:.25)}
+  const a=this.A[k]();const o=W3.V(...p[5]);W3.fly(a.clone().add(o),a,1.2);this._lab()},
+ _lab(){const k=this.sel;(this.w&&W3)&&document.querySelectorAll('#s-qurylys .lbl').forEach((b,i)=>{b.classList.toggle('hot',PARTS[i]&&PARTS[i][0]===k);b.classList.toggle('dim',!!k&&PARTS[i][0]!==k)})},
+ update(dt){if(!this.w)return;this.t+=dt;const k=this.sel;const moving=this.breath||['muscles','ribs','diaph','lungR','lungL'].includes(k);if(moving){const b=breathB((this.t/5.5)%1),db=b-this.b;this.b=b;breathAll(this.w,b,db)}
+  if(k){const G=this.w.G,p=PARTS.find(p=>p[0]===k);p[4].forEach(q=>W3.glow(G[q],.25+.2*Math.sin(this.t*4)))}
+  this.w.G.epi.rotation.x=k==='epi'?lerp(-.35,-1.7,smooth(.2,.8,(Math.sin(this.t*1.6)+1)/2)):-.35},leave(){W3.onPick=null;W3.release()}});
+
+/* ---- 05 larynx ---- */
+const LAR_TXT={breath:['Тыныс алу','Тыныс алу кезінде көмей қақпашығы ашық тұрады. Дауыс байламдары екі жаққа ажырап, дауыс саңылауы кең ашылады – ауа кеңірдекке еркін өтеді.'],
+ swallow:['Жұтыну','Жұтыну кезінде көмей жоғары көтеріледі, ал көмей қақпашығы тыныс алу жолының кіреберісін жабады. Тағам қақпашықтың үстімен сырғып, артқы жақтағы өңешке өтеді. Осы сәтте тыныс алу бір сәтке тоқтайды.'],
+ voice:['Дыбыс шығару','Дыбыс шығарғанда дауыс байламдары жақындасады. Өкпеден шыққан ауа олардың арасынан өтіп, байламдарды тербелтеді – дыбыс пайда болады.']};
+App.reg('komei',{init(sec){this.st=stageOf(sec);this.m='breath';group('#larModes',m=>{this.m=m;this.t=0;setInfo('#larInfo',LAR_TXT[m][0],`<p>${LAR_TXT[m][1]}</p>`)});
+  sec.querySelector('[data-act=lar-cut]').onclick=e=>{const b=e.currentTarget;b.classList.toggle('on');if(this.w)this.w.G.cartM.opacity=b.classList.contains('on')?.14:.75};this.gl=$('#glottis')},
+ enter(sec){setGroup('#larModes',this.m);setInfo('#larInfo',LAR_TXT[this.m][0],`<p>${LAR_TXT[this.m][1]}</p>`);this.t=0;if(!W3.ok)return fallback(sec,'көмейдің 3D моделінің');
+  const w=W3.use('larynx',this.st);this.w=w;const G=w.G;W3.setLabels([{text:'Көмей шеміршектері',at:()=>W3.V(.45,.75+G.lar.position.y,.62),side:'r'},{text:'Көмей қақпашығы',at:()=>G.epi.localToWorld(W3.V(0,.85,0)),side:'r'},{text:'Дауыс байламдары',at:()=>W3.V(-.15,.42+G.lar.position.y,.05),side:'l'},{text:'Кеңірдекке өтетін жол',at:()=>W3.V(.35,-1.2+G.lar.position.y,.2),side:'r'},{text:'Өңеш',at:()=>W3.V(-.2,-1.2,-.82),side:'l'}])},
+ update(dt){this.t+=dt;const t=this.t,m=this.m;let open=.36,epi=-.18,ly=0,vib=0,bol=null;
+  if(m==='swallow'){const c=t%5.4;ly=.24*smooth(.8,1.4,c)*(1-smooth(3.4,4.2,c));epi=lerp(-.18,-2.05,smooth(.9,1.5,c)*(1-smooth(3.3,4.0,c)));open=lerp(.36,.02,smooth(.8,1.3,c)*(1-smooth(3.4,4.1,c)));
+   if(c<3.6){const P=[[0,2.6,.8],[0,1.95,.15],[0,1.45,-.35],[0,1.0,-.7],[0,.3,-.8],[0,-1.9,-.82]];const s=smooth(0,3.6,c);const poly=P.length-1,f=s*poly,i=Math.min(poly-1,Math.floor(f)),q=f-i;bol=P[i].map((v,k)=>lerp(v,P[i+1][k],q))}}
+  if(m==='voice'){open=.03;vib=Math.sin(t*48)*.035}
+  this.vals={open,epi,ly,vib,m,bol};if(!this.w)return this.drawGl();const G=this.w.G;G.lar.position.y=ly;G.epi.rotation.x=epi;G.folds.forEach(f=>{f.rotation.y=f.userData.s*(open+vib)});
+  const b=G.bolus;b.visible=!!bol;if(bol){b.position.set(...bol);b.scale.set(1,1.25,1)}
+  const E=G.es,pos=E.g.attributes.position,a=E.base;const by=bol?bol[1]:99;for(let i=0;i<pos.count;i++){const y=a[i*3+1];const k=1+1.0*Math.exp(-(((y-by)/.3)**2))*(bol&&bol[2]<-.6?1:0);pos.setX(i,a[i*3]*k);pos.setZ(i,-.8+(a[i*3+2]+.8)*k)}pos.needsUpdate=true;E.g.computeVertexNormals();
+  const pp=G.pg.attributes.position,pc=G.pg.attributes.color;const dir=m==='voice'?-1:(Math.sin(t*1.5)>0?1:-1);G.pd.forEach((d,i)=>{if(m==='swallow'){pp.setXYZ(i,0,-99,0);return}const sp=m==='voice'?.5:.3;let u=(d.o+t*sp*(m==='voice'?1:1))%1;if(m!=='voice'&&dir<0)u=1-u;const y=m==='voice'?-1.9+u*4.2:2.2-u*4.1;const rr=y>.3&&y<.55?Math.min(d.r,open*.5+.02):d.r;pp.setXYZ(i,Math.cos(d.a)*rr,y+ly*(y>-1?1:0),Math.sin(d.a)*rr*.9);const c=m==='voice'?[.62,.38,.98]:dir>0?[.2,.62,1]:[.62,.38,.98];pc.setXYZ(i,...c)});pp.needsUpdate=pc.needsUpdate=true;
+  G.waves.forEach((w,i)=>{w.visible=m==='voice';const k=((t*.9+i/3)%1);w.position.y=1.8+k*1.2;w.scale.setScalar(.6+k*2.2);w.material.opacity=1-k});App.flow=m==='swallow'?0:m==='voice'?-.5:.3*dir;this.drawGl()},
+ drawGl(){const v=this.vals;if(!v)return;const g=this.gl,o=v.open+v.vib;const fx=100,fy=28,L=110;const ax=Math.sin(o)*L,ay=fy+Math.cos(o)*L;
+  g.innerHTML=`<defs><radialGradient id="glg"><stop offset="0" stop-color="#5b1f2b"/><stop offset="1" stop-color="#a7404f"/></radialGradient></defs><ellipse cx="100" cy="80" rx="92" ry="74" fill="#f0a7b1"/><path d="M${fx} ${fy} L${fx-ax} ${ay} L${fx+ax} ${ay}Z" fill="url(#glg)"/><path d="M${fx} ${fy} L${fx-ax} ${ay} L${fx-ax-16} ${ay-4} L${fx-14} ${fy+8}Z" fill="#fbf3f1" stroke="#e2c9c6"/><path d="M${fx} ${fy} L${fx+ax} ${ay} L${fx+ax+16} ${ay-4} L${fx+14} ${fy+8}Z" fill="#fbf3f1" stroke="#e2c9c6"/><circle cx="${fx-ax-6}" cy="${ay+4}" r="9" fill="#dce8f3"/><circle cx="${fx+ax+6}" cy="${ay+4}" r="9" fill="#dce8f3"/>${v.m==='swallow'&&v.epi<-1.2?'<path d="M30 40 Q100 -10 170 40 Q170 120 100 150 Q30 120 30 40Z" fill="#f2d89c" opacity=".92"/><text x="100" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#7a5b10">қақпашық жабық</text>':''}<text x="100" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#3d5a72">алдыңғы жақ ↑</text>`},
+ leave(){W3.release()}});
+
+/* ---- 06 trachea ---- */
+const TR_TXT={out:['Сыртқы құрылысы','Кеңірдек – көмейдің жалғасы. Ол өңештің алдында орналасады. Қабырғасындағы жартылай шеміршекті сақиналар түтікті әрдайым ашық ұстайды.'],
+ in:['Ішіне кіру','Камера кеңірдектің ішіне кірді. Ауа бөлшектері түтік бойымен төмен қозғалып, кеңірдектің төменгі ұшында екі негізгі бронхыға бөлінеді.'],
+ rings:['Шеміршекті сақиналар','Сақиналар «С» әрпі тәрізді: алдыңғы және бүйір жағы шеміршекті, артқы жағы жұмсақ. Шеміршек кеңірдектің қабысып қалуына жол бермейді, ал артқы жұмсақ бөлігі өңеш арқылы тағамның өтуіне кедергі жасамайды.'],
+ cilia:['Кірпікшелі эпителий','Кеңірдектің ішкі беті кірпікшелі эпителиймен көмкерілген. Кірпікшелер бір бағытта тербеліп, шаң ұсталған шырышты жоғары – жұтқыншаққа қарай жылжытады. Сары бөлшектер – шырыш пен шаң.']};
+App.reg('kenirdek',{init(sec){this.st=stageOf(sec);this.m='out';group('#trModes',m=>this.mode(m))},
+ enter(sec){setGroup('#trModes','out');if(!W3.ok){fallback(sec);setInfo('#trInfo',...TR_TXT.out.map((x,i)=>i?`<p>${x}</p>`:x));return}const w=W3.use('body',this.st,{pos:W3.V(1.7,2.1,2.5),tgt:W3.V(0,1.75,0),near:.01});this.w=w;
+  bodyReset(w,{shell:false,ribs:false,spine:false,muscles:false,diaph:false,heart:false,lungR:false,lungL:false,phar:true,nasal:false});w.G.bronchi.children.forEach(m=>m.visible=m.userData.depth<=1);
+  if(!this.mucus){const T=W3.T,N=180,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));this.mucus=new T.Points(g,new T.PointsMaterial({color:0xe8b830,size:.035,map:null,transparent:true,opacity:.95,depthWrite:false}));this.mucus.frustumCulled=false;const r=rng(2);this.md=[...Array(N)].map(()=>({u:r(),a:r()*6.28}));w.root.add(this.mucus)}this.mucus.visible=false;
+  W3.setLabels([{text:'Көмей',at:W3.V(0,2.66,.25),side:'r'},{text:'Кеңірдек',at:W3.V(0,2.05,.11),side:'r'},{text:'Шеміршекті сақина',at:()=>w.G.rings.children[9].position.clone().add(W3.V(.07,0,.06)),side:'l'},{text:'Өңеш',at:W3.V(0,1.7,-.2),side:'l'},{text:'Негізгі бронхылар',at:W3.V(.3,.8,.03),side:'r'}]);this.mode('out')},
+ mode(m){this.m=m;setInfo('#trInfo',TR_TXT[m][0],`<p>${TR_TXT[m][1]}</p>`);if(!this.w)return;const G=this.w.G;W3.release();W3.active=true;this.ft=-1;
+  W3.op(G.trach,m==='out'?1:m==='rings'?.22:.45);W3.op(G.lar,m==='out'?1:.45);G.trach.material.side=m==='in'||m==='cilia'?W3.T.DoubleSide:W3.T.FrontSide;W3.glow(G.rings,0);this.mucus.visible=m==='cilia';G.particles.visible=m!=='rings'&&m!=='cilia';W3.op(G.esoph,m==='rings'?1:.8);
+  if(m==='in'){this.ft=0;W3.manualCam=true;W3.controls.enabled=false}else{W3.manualCam=false;W3.controls.enabled=true;W3.fly(m==='rings'?W3.V(.9,1.95,1.15):m==='cilia'?W3.V(.55,1.75,.6):W3.V(1.7,2.1,2.5),m==='rings'?W3.V(0,1.75,0):m==='cilia'?W3.V(0,1.7,.08):W3.V(0,1.75,0),1.1)}},
+ update(dt){if(!this.w)return;const G=this.w.G;this.t=(this.t||0)+dt;
+  const b=(this.t*.32)%1;this.w.st.air=b;this.w.st.airDir=1;this.w.apply();App.flow=.25;
+  if(this.ft>=0&&this.m==='in'){this.ft+=dt/9;const u=lerp(.62,.985,ease(clamp(this.ft)));const c=G.awCurve;const p=c.getPointAt(u),q=c.getPointAt(Math.min(1,u+.012));const cam=W3.camera;cam.position.copy(p).add(W3.V(0,.0,.0));cam.lookAt(q.x,q.y-.03,q.z);if(this.ft>=1){this.ft=-1;W3.manualCam=false;W3.controls.enabled=true;W3.controls.target.set(0,.9,.03);W3.camera.position.copy(c.getPointAt(.95));}}
+  if(this.m==='rings')G.rings.children.forEach((r,i)=>W3.glow(r,.6*Math.max(0,Math.sin(this.t*3-i*.5))));
+  if(this.m==='cilia'){const pp=this.mucus.geometry.attributes.position;this.md.forEach((d,i)=>{d.u-=dt*.035;if(d.u<0)d.u+=1;const u=lerp(.6,.98,d.u);const p=G.awCurve.getPointAt(u);pp.setXYZ(i,p.x+Math.cos(d.a)*.074,p.y,p.z+Math.sin(d.a)*.07)});pp.needsUpdate=true}},
+ leave(){if(this.w){this.w.G.trach.material.side=W3.T.FrontSide;this.mucus&&(this.mucus.visible=false)}W3.manualCam=false;W3.controls&&(W3.controls.enabled=true);W3.release()}});
+
+/* ---- 07 bronchi ---- */
+App.reg('bronkh',{init(sec){this.st=stageOf(sec);$('#brLevels').innerHTML='<p>0 – негізгі бронхылар · 1–2 – ірі бронхылар · 3–4 – ұсақ бронхылар · 5–6 – бронхиолалар</p><p>Шын мәнінде бронхылар 20 реттен астам тармақталады; модельде түсінікті болу үшін 7 деңгей көрсетілген.</p>';
+  $('#brGrow').onclick=()=>{this.grow=0;$('#brGrow').classList.add('on')};$('#brFlow').onclick=()=>{this.flow=!this.flow;$('#brFlow').classList.toggle('on',this.flow);this.w&&(this.w.G.particles.visible=this.flow)};
+  $('#brLung').onclick=()=>{this.hide=!this.hide;$('#brLung').classList.toggle('on',this.hide);$('#brLung').textContent=this.hide?'Өкпені көрсету':'Өкпені жасыру';if(this.w)this.w.G.lungR.visible=this.w.G.lungL.visible=!this.hide};
+  $('#brExplore').onclick=()=>this.explore();sec.querySelector('#s-bronkh [data-opacity=lungs]')&&0;sec.querySelector('[data-opacity=lungs]').oninput=e=>this.lop(e.target.value)},
+ lop(v){if(!this.w)return;const a=1-v/100*0.97;W3.op(this.w.G.lungR,a);W3.op(this.w.G.lungL,a)},
+ enter(sec){this.flow=true;this.hide=false;this.grow=-1;this.ex=-1;$('#brFlow').classList.add('on');$('#brGrow').classList.remove('on');$('#brLung').classList.remove('on');$('#brLung').textContent='Өкпені жасыру';if(!W3.ok)return fallback(sec);
+  const w=W3.use('body',this.st,{pos:W3.V(.6,.9,5.6),tgt:W3.V(0,.45,0),near:.01});this.w=w;bodyReset(w,{shell:false,ribs:false,spine:false,muscles:false,diaph:false,heart:false,nasal:false,phar:false,esoph:false});sec.querySelector('[data-opacity=lungs]').value=75;this.lop(75);
+  W3.setLabels([{text:'Кеңірдек',at:W3.V(0,1.6,.1),side:'r'},{text:'Оң жақ негізгі бронхы',at:W3.V(-.12,.86,.03),side:'l'},{text:'Сол жақ негізгі бронхы',at:W3.V(.2,.86,.03),side:'r'},{text:'Ұсақ бронхылар',at:()=>w.G.segs.find(s=>s.d===3&&s.a.x<0).b,side:'l'},{text:'Бронхиолалар',at:()=>w.G.segs.find(s=>s.d===6&&s.a.x>0).b,side:'r'}]);this.t=0},
+ explore(){if(!this.w)return;const P=this.w.G.particles.parent&&this.w.paths;const path=this.w.paths[3];this.expPts=path.pts.slice(52);this.ex=0;W3.manualCam=true;W3.controls.enabled=false;this.w.G.alv.visible=true;$('#brExplore').classList.add('on');setInfo('#brInfo','Бронхы ағашын зерттеу','<p>Камера ауа бөлшектерінің соңынан кеңірдектен бронхыға, одан ұсақ бронхыларға және бронхиолаларға өтіп келеді. Жолдың соңында – альвеолалар шоғыры.</p>')},
+ update(dt){if(!this.w)return;const w=this.w,G=w.G;this.t+=dt;const ph=(this.t/6)%1,b=breathB(ph),db=b-(this.b||0);this.b=b;w.st.lung=b*.6;w.st.air=b;w.st.airDir=db>=0?1:-1;w.apply();App.flow=this.flow?db/dt*.4:0;
+  G.depthMats.forEach((m,d)=>{const f=db>0?Math.exp(-((b*1.15-(.32+d*.11))**2)/.004):0;m.emissive.setHex(0x1d8bea).multiplyScalar(this.flow?f*.55:0)});
+  if(this.grow>=0){this.grow+=dt;G.bronchi.children.forEach(m=>{const d=m.userData.depth;const k=clamp(this.grow*1.4-d);m.visible=k>0;m.material.opacity=k;m.material.transparent=true});if(this.grow>7){this.grow=-1;$('#brGrow').classList.remove('on')}}
+  if(this.ex>=0){this.ex=Math.min(1,this.ex+dt/8);const pts=this.expPts,f=ease(this.ex)*(pts.length-1.001),i=Math.floor(f),q=f-i;const p=pts[i].clone().lerp(pts[i+1],q);const nx=pts[Math.min(pts.length-1,i+2)];const back=p.clone().sub(nx).normalize().multiplyScalar(.28);W3.camera.position.copy(p).add(back).add(W3.V(0,.04,.12));W3.camera.lookAt(nx);
+   if(this.ex>=1){this.ex=-1;W3.manualCam=false;W3.controls.enabled=true;W3.controls.target.copy(pts[pts.length-1]);$('#brExplore').classList.remove('on');W3.glow(G.alv,.35);W3.setLabels([{text:'Альвеолалар',at:pts[pts.length-1].clone(),side:'r'},{text:'Бронхиола',at:pts[pts.length-2].clone(),side:'l'}])}}},
+ leave(){W3.manualCam=false;W3.controls&&(W3.controls.enabled=true);if(this.w){this.w.G.bronchi.children.forEach(m=>{m.visible=true;m.material.opacity=1});this.w.G.depthMats.forEach(m=>m.emissive.setHex(0))}W3.release()}});
+
+/* ---- 08 lungs ---- */
+const LG_TXT={none:['Өкпе','Өкпе – кеуде қуысында орналасқан жұп мүше. Ол тыныс алу кезінде кеңейіп, тарылып тұрады. Түрлі түстер – өкпенің бөліктері.'],
+ right:['Оң жақ өкпе','Оң жақ өкпе үш бөліктен тұрады: жоғарғы, ортаңғы және төменгі. Бөліктерді терең саңылаулар бөліп тұрады. Оң жақ өкпе сол жақтағыдан көлемдірек.'],
+ left:['Сол жақ өкпе','Сол жақ өкпе екі бөліктен тұрады: жоғарғы және төменгі. Оның алдыңғы шетінде жүрек орналасатын ойық бар, сондықтан сол жақ өкпе кішілеу.'],
+ inner:['Ішкі құрылыс','Өкпенің сыртқы беті мөлдір болғанда ішіндегі бронхылар, бронхиолалар және олардың ұшындағы альвеолалар көрінеді. Өкпе – осындай құрылымдардан тұратын жұмсақ, кеуекті мүше.'],
+ heart:['Жүректің орналасуы','Жүрек кеуде қуысының ортасында, сәл сол жаққа ығыса орналасқан. Сондықтан сол жақ өкпеге орын азырақ қалады.']};
+App.reg('okpe',{init(sec){this.st=stageOf(sec);group('#lgModes',m=>this.mode(m));sec.querySelector('[data-opacity=lungs]').oninput=e=>{if(this.w){const a=1-e.target.value/100*.95;W3.op(this.w.G.lungR,a);W3.op(this.w.G.lungL,a)}}},
+ enter(sec){$$('#lgModes button').forEach(b=>b.classList.remove('on'));setInfo('#lgInfo',LG_TXT.none[0],`<p>${LG_TXT.none[1]}</p>`);if(!W3.ok)return fallback(sec);const w=W3.use('body',this.st,{pos:W3.V(.4,.6,6.2),tgt:W3.V(0,.25,0),near:.01});this.w=w;
+  bodyReset(w,{shell:false,ribs:false,spine:false,muscles:false,nasal:false,phar:false,esoph:false,particles:false});W3.op(w.G.diaph,.5);W3.paintLobes(w.G.lungGeo[0],1);W3.paintLobes(w.G.lungGeo[1],1);sec.querySelector('[data-opacity=lungs]').value=0;
+  const R=w.G.lungR,L=w.G.lungL;W3.setLabels([{text:'Жоғарғы бөлік',at:W3.V(-.05,.62,.5),obj:R,side:'l'},{text:'Ортаңғы бөлік',at:W3.V(.05,-.12,.66),obj:R,side:'l'},{text:'Төменгі бөлік',at:W3.V(-.35,-.78,.3),obj:R,side:'l'},{text:'Жоғарғы бөлік',at:W3.V(.08,.55,.5),obj:L,side:'r'},{text:'Төменгі бөлік',at:W3.V(.3,-.78,.3),obj:L,side:'r'},{text:'Жүрек ойығы',at:W3.V(-.02,-.42,.55),obj:L,side:'r'},{text:'Жүрек',at:W3.V(.05,-.3,.6),side:'r',hide:()=>this.m!=='heart'}]);this.m=null;this.t=0},
+ mode(m){this.m=m;setInfo('#lgInfo',LG_TXT[m][0],`<p>${LG_TXT[m][1]}</p>`);if(!this.w)return;const G=this.w.G;['lungR','lungL','heart','bronchi','alv'].forEach(k=>{W3.glow(G[k],0);W3.op(G[k],1)});G.alv.visible=false;W3.op(G.diaph,.5);
+  if(m==='right'){W3.op(G.lungL,.25);W3.fly(W3.V(-2.6,.7,4.2),W3.V(-.8,.15,0),1.1)}
+  if(m==='left'){W3.op(G.lungR,.25);W3.fly(W3.V(2.6,.7,4.2),W3.V(.8,.15,0),1.1)}
+  if(m==='inner'){W3.op(G.lungR,.16);W3.op(G.lungL,.16);G.alv.visible=true;W3.fly(W3.V(.4,.6,5.2),W3.V(0,.3,0),1.1)}
+  if(m==='heart'){W3.op(G.lungR,.4);W3.op(G.lungL,.4);W3.fly(W3.V(.9,.3,4.4),W3.V(.15,-.1,0),1.1)}},
+ update(dt){if(!this.w)return;this.t+=dt;const b=breathB((this.t/5.5)%1);this.w.st.lung=b;this.w.st.diaph=b;this.w.apply();const G=this.w.G,g=.25+.2*Math.sin(this.t*4);if(this.m==='right')W3.glow(G.lungR,g*.6,0xff6b81);if(this.m==='left')W3.glow(G.lungL,g*.6,0xff6b81);if(this.m==='heart')W3.glow(G.heart,g,0xff2244)},
+ leave(){if(this.w){W3.paintLobes(this.w.G.lungGeo[0],.15);W3.paintLobes(this.w.G.lungGeo[1],.15)}W3.release()}});
+
+/* ---- 11 & 12 breathing mechanics ---- */
+function Mech(id,ex){const K=['muscle','ribs','diaph','shell','lung','air'];const pre=ex?'ex':'in';const S={k:-1,play:true,tm:0,v:{}};
+ const CAP_IN=['Қабырғааралық бұлшықеттер <b>жиырылады</b>','Қабырғалар <b>жоғары және сыртқа</b> көтеріледі','Көкет жиырылып, <b>жазылады және төмен түседі</b>','Кеуде қуысының көлемі <b>ұлғаяды</b>','Өкпе кеңейеді, ішіндегі қысым <b>төмендейді</b>','Сыртқы ауа өкпеге <b>енеді</b>'];
+ const CAP_EX=['Қабырғааралық бұлшықеттер <b>босаңсиды</b>','Қабырғалар <b>төмен және ішке</b> қозғалады','Көкет босаңсып, <b>күмбез пішініне келеді, жоғары көтеріледі</b>','Кеуде қуысының көлемі <b>кішірейеді</b>','Өкпе кішірейіп, ішкі қысым <b>артады</b>','Ауа өкпеден <b>сыртқа шығады</b>'];
+ const caps=ex?CAP_EX:CAP_IN;const col=ex?0x9b5cf2:0x1d8bea;
+ function setK(k){S.k=k;S.tm=0;$$('#'+pre+'Steps li').forEach((li,i)=>{li.classList.toggle('on',i===k);li.classList.toggle('done',i<k)});$('#'+pre+'Cap').innerHTML=k>=0?`<b>${k+1}-кезең.</b> ${caps[k]}`:''}
+ function reset(){K.forEach(q=>S.v[q]=ex?1:0);setK(-1);S.tm=0}
+ const mod={init(sec){this.st=stageOf(sec);$('#'+pre+'Play').onclick=()=>{S.play=!S.play;if(S.play&&S.k>=5)reset();upd()};$('#'+pre+'Next').onclick=()=>{S.play=false;setK(Math.min(5,S.k+1));upd()};$('#'+pre+'Prev').onclick=()=>{S.play=false;setK(Math.max(-1,S.k-1));upd()};$('#'+pre+'Reset').onclick=()=>{reset();S.play=true;upd()};
+   $('#'+pre+'Steps').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.play=false;setK([...li.parentNode.children].indexOf(li));upd()};
+   function upd(){const b=$('#'+pre+'Play');b.classList.toggle('on',S.play);b.textContent=S.play?'Тоқтату':'Ойнату'}this.upd=upd;
+   if(!ex){$('#syrBtn').onclick=()=>{$('#syrModal').classList.add('on');Syringe.start()};$('#syrX').onclick=()=>{$('#syrModal').classList.remove('on');Syringe.stop()}}},
+  enter(sec){reset();S.play=true;this.upd();if(!W3.ok){fallback(sec);return}const w=W3.use('body',this.st,{pos:W3.V(3.8,1.2,6.6),tgt:W3.V(0,.35,0)});this.w=w;bodyReset(w,{nasal:false,phar:false,epi:false,esoph:false,arrows:true});
+   const G=w.G;W3.op(G.shell,.3);W3.op(G.bronchi,1);W3.op(G.lungR,.92);W3.op(G.lungL,.92);if(!G.arr.dia2){G.arr.dia2=new W3.T.ArrowHelper(W3.V(0,-1,0),W3.V(.6,-.7,.3),.6,col,.22,.14);G.arrows.add(G.arr.dia2)}
+   W3.setLabels([{text:'Қабырғааралық бұлшықеттер',at:()=>{const r=G.ribArr.find(r=>r.userData.i===5&&r.userData.s===-1);return r.userData.cv.getPointAt(.7).clone().applyMatrix4(r.matrix).add(W3.V(0,-.1,0))},side:'l'},{text:'Қабырға',at:()=>{const r=G.ribArr.find(r=>r.userData.i===3&&r.userData.s===1);return r.userData.cv.getPointAt(.6).clone().applyMatrix4(r.matrix)},side:'r'},{text:'Өкпе',at:W3.V(-.9,.6,.55),side:'l'},{text:'Көкет',at:()=>W3.V(.62,lerp(-.8,-1.15,w.st.diaph),.42),side:'r'},{text:'Кеңірдек',at:W3.V(0,1.9,.11),side:'r'}])},
+  update(dt){const sp=1;S.tm+=dt;if(S.play&&S.tm>2.3){if(S.k<5)setK(S.k+1);else if(S.tm>4.5){if(!App.teacher){reset()}else{S.play=false;this.upd()}}}
+   K.forEach((q,i)=>{const tgt=ex?(S.k>=i?0:1):(S.k>=i?1:0);const r=q==='air'?.55:.9;S.v[q]+=(tgt-S.v[q])*Math.min(1,dt*r*2)});
+   const V=S.v;const vol=V.shell,pr=ex?.5+.32*(1-V.lung)-.32*(1-V.air):.5-.32*V.lung+.32*V.air;
+   $('#'+pre+'Vb').style.width=(30+55*vol)+'%';$('#'+pre+'Pb').style.width=(pr*100)+'%';
+   $('#'+pre+'V').textContent=ex?(S.k>=3?'азаяды ↓':'—'):(S.k>=3?'артады ↑':'—');$('#'+pre+'P').textContent=Math.abs(pr-.5)<.03?(S.k>=5?'теңеседі':'қалыпты'):pr<.5?'төмендейді ↓':'артады ↑';
+   if(!this.w)return;const w=this.w,G=w.G,st=w.st;Object.assign(st,{muscle:V.muscle,ribs:V.ribs,diaph:V.diaph,shell:V.shell,lung:V.lung,air:V.air,airDir:ex?-1:1});w.apply();
+   const t=App.t,hl=k=>S.k===k?.35+.25*Math.sin(t*5):0;G.mMat.emissive.setRGB(.6*hl(0)+.3*V.muscle*(ex?0:1),.05,.05+(ex?.0:0));W3.glow(G.ribs,hl(1),col);W3.glow(G.diaph,hl(2),col);G.shellMat.uniforms.uG.value=hl(3)*2;W3.glow(G.lungR,hl(4)*.6,col);W3.glow(G.lungL,hl(4)*.6,col);W3.glow(G.trach,hl(5),col);
+   const A=G.arr;const sh=(a,on)=>{a.visible=on;a.setColor(col)};
+   sh(A.ribL,S.k===1);sh(A.ribR,S.k===1);sh(A.stern,S.k===1);sh(A.dia,S.k===2);sh(A.dia2,S.k===2);sh(A.air,S.k===5);
+   if(ex){A.ribL.position.set(1.7,1.0,.3);A.ribL.setDirection(W3.V(-.6,-.6,0).normalize());A.ribR.position.set(-1.7,1.0,.3);A.ribR.setDirection(W3.V(.6,-.6,0).normalize());A.stern.position.set(0,1.0,1.5);A.stern.setDirection(W3.V(0,-.4,-1).normalize());A.dia.position.set(-.62,-1.5,.3);A.dia.setDirection(W3.V(0,1,0));A.dia2.position.set(.6,-1.5,.3);A.dia2.setDirection(W3.V(0,1,0));A.air.position.set(0,2.2,.25);A.air.setDirection(W3.V(0,1,0))}
+   else{A.ribL.position.set(1.45,.55,.3);A.ribL.setDirection(W3.V(.6,.6,0).normalize());A.ribR.position.set(-1.45,.55,.3);A.ribR.setDirection(W3.V(-.6,.6,0).normalize());A.stern.position.set(0,.5,1.0);A.stern.setDirection(W3.V(0,.4,1).normalize());A.dia.position.set(-.62,-.7,.3);A.dia.setDirection(W3.V(0,-1,0));A.dia2.position.set(.6,-.7,.3);A.dia2.setDirection(W3.V(0,-1,0));A.air.position.set(0,2.85,.25);A.air.setDirection(W3.V(0,-1,0))}
+   App.flow=S.k===5?(ex?-.6:.6):0},
+  leave(){if(this.w){this.w.G.arrows.visible=false;this.w.G.shellMat.uniforms.uG.value=0}W3.release();Syringe.stop();$('#syrModal')?.classList.remove('on')}};App.reg(id,mod)}
+Mech('dem-alu',false);Mech('dem-shygaru',true);
+
+/* syringe comparison (SVG) */
+const Syringe=(()=>{let on=false,t=0,raf=0;const svg=()=>$('#syrSvg');
+ function draw(){const k=ease((Math.sin(t*1.2-1.57)+1)/2);const px=300+k*180;const r=rng(4);let parts='';const n=Math.round(k*26);for(let i=0;i<n;i++){const x=90+r()*(px-100),y=110+r()*80;parts+=`<circle cx="${x}" cy="${y}" r="5" fill="#2f9bff" opacity=".85"/>`}
+  const inflow=k<.98&&Math.cos(t*1.2-1.57)>0;svg().innerHTML=`<defs><linearGradient id="glb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#cfe6f7" stop-opacity=".6"/></linearGradient></defs>
+  <rect x="40" y="138" width="44" height="24" rx="6" fill="#dbe9f5" stroke="#9bbbd6" stroke-width="2"/><rect x="80" y="96" width="420" height="108" rx="14" fill="url(#glb)" stroke="#8fb6d6" stroke-width="3"/>${[...Array(9)].map((_,i)=>`<path d="M${120+i*40} 96v18" stroke="#8fb6d6" stroke-width="2"/>`).join('')}${parts}
+  <rect x="${px}" y="100" width="18" height="100" rx="5" fill="#3d5a72"/><rect x="${px+18}" y="142" width="${560-px}" height="16" fill="#6b8399"/><rect x="${578}" y="104" width="16" height="92" rx="6" fill="#3d5a72"/>
+  ${inflow?`<g fill="#1d8bea"><path d="M10 150h22l-8-8M32 150l-8 8" stroke="#1d8bea" stroke-width="4" fill="none" stroke-linecap="round"/></g>`:''}<text x="300" y="236" font-size="16" font-weight="700" fill="#3d5a72" text-anchor="middle">Ішкі көлем: ${Math.round(20+k*80)}%</text>
+  <g transform="translate(640 40)"><rect width="170" height="220" rx="18" fill="#f3f9fe" stroke="#cfe3f3"/><text x="85" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="#11314a">Салыстыру</text><text x="12" y="62" font-size="13" fill="#11314a">Поршень ⇄ көкет</text><text x="12" y="92" font-size="13" fill="#11314a">Шприц іші ⇄ кеуде</text><text x="12" y="110" font-size="13" fill="#11314a">қуысы</text><text x="12" y="140" font-size="13" fill="#11314a">Тесік ⇄ тыныс алу</text><text x="12" y="158" font-size="13" fill="#11314a">жолдары</text><path d="M30 200 Q85 ${170+k*30} 140 200" stroke="#c9555c" stroke-width="6" fill="none"/><text x="85" y="214" text-anchor="middle" font-size="11" fill="#6b8399">көкет ${k>.5?'төмен':'жоғары'}</text></g>`;
+  $('#syrTxt').innerHTML=k>.05&&inflow?'Поршень тартылды → көлем <b>артты</b> → қысым <b>төмендеді</b> → ауа <b>ішке кірді</b>. Дем алғанда көкет те поршень сияқты төмен түседі.':'Поршень итерілгенде көлем азаяды, ауа сыртқа шығады – бұл дем шығаруға ұқсас.'}
+ function tick(){if(!on)return;if(!App.paused)t+=1/60;draw();raf=requestAnimationFrame(tick)}
+ return{start(){if(on)return;on=true;t=0;$('#syrPlay').onclick=()=>{t=0};tick()},stop(){on=false;cancelAnimationFrame(raf)}}})();
+
+/* ---- 13 full cycle ---- */
+App.reg('tsikl',{init(sec){this.st=stageOf(sec);this.chart=Chart($('#cyChart'),{span:14,top:'өкпе көлемі'});this.spd=1;this.mode='auto';this.tog={gas:true,ribs:true,muscles:true,air:true};
+  group('#cyModes',m=>{if(m==='slow'){this.spd=.25;setGroup('#cySpd','.25','s');this.mode='auto';return}this.mode=m});group('#cySpd',s=>{this.spd=+s;$$('#cyModes [data-m=slow]')[0].classList.toggle('on',this.spd===.25)});
+  $('#cyTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');this.tog[b.dataset.t]=b.classList.contains('on');this.applyTog()};this.gas=MiniGas($('#cyInset canvas'))},
+ applyTog(){$('#cyInset').style.display=this.tog.gas?'block':'none';if(!this.w)return;const G=this.w.G;G.ribs.visible=G.spine.visible=this.tog.ribs;G.muscles.visible=this.tog.muscles;G.particles.visible=this.tog.air},
+ enter(sec){this.ph=0;this.b=0;this.tt=0;if(!W3.ok){fallback(sec);this.applyTog();return}const w=W3.use('body',this.st,{pos:W3.V(4.2,2.2,11),tgt:W3.V(0,1.1,0)});this.w=w;bodyReset(w);W3.op(w.G.shell,.4);W3.op(w.G.lungR,.85);W3.op(w.G.lungL,.85);this.applyTog();
+  W3.setLabels([{text:'Ауа',at:W3.V(0,3.55,1.45),side:'r'},{text:'Қабырғалар',at:()=>{const r=w.G.ribArr.find(r=>r.userData.i===4&&r.userData.s===1);return r.userData.cv.getPointAt(.6).clone().applyMatrix4(r.matrix)},side:'r'},{text:'Көкет',at:()=>W3.V(-.62,lerp(-.8,-1.15,w.st.diaph),.42),side:'l'},{text:'Өкпе',at:W3.V(-1.1,.5,.5),side:'l'}])},
+ update(dt){const d=dt*this.spd;this.tt+=d;const P=5.5;let b=this.b;
+  if(this.mode==='auto'){this.ph=(this.ph+d/P)%1;b=breathB(this.ph)}else if(this.mode==='in'){b=Math.min(1,b+d/(P*.4))}else if(this.mode==='ex'){b=Math.max(0,b-d/(P*.6))}
+  const db=b-this.b;this.b=b;const phase=db>1e-4?'Дем алу':db<-1e-4?'Дем шығару':'Үзіліс';$('#cyPh').textContent=phase;$('#cyPh').style.color=phase==='Дем шығару'?'#7b3fe0':'';
+  $('#cyTx').textContent=phase==='Дем алу'?'Бұлшықеттер жиырылады: қабырғалар көтеріліп, көкет төмен түседі, өкпе кеңейеді, ауа мұрын арқылы енеді.':phase==='Дем шығару'?'Бұлшықеттер босаңсиды: қабырғалар төмендеп, көкет көтеріледі, өкпе кішірейеді, ауа сыртқа шығады.':'Өкпе көлемі өзгермей тұр, бірақ альвеолаларда газ алмасу жалғасуда.';
+  this.chart.push(b,this.tt);this.chart.draw();this.gas.step(d,b);App.flow=db/dt*.4;if(this.w)breathAll(this.w,b,db)},leave(){W3.release()}});
+
+/* ---- 16 frequency (3D character) ---- */
+const FQ={rest:{r:17,d:.35,o:.25,c:.25,g:0,txt:'16–18',note:'Тыныштық күйі: оқулық бойынша минутына 16–18 рет. Тыныс баяу әрі терең емес.'},walk:{r:25,d:.6,o:.55,c:.5,g:1,txt:'≈ 25*',note:'Жаяу жүру: бұлшықеттер көбірек жұмыс істейді – тыныс біртіндеп жиілеп, тереңдейді. * шартты сан.'},run:{r:40,d:.95,o:.95,c:.9,g:2,txt:'≈ 40*',note:'Жүгіру: оттекке қажеттілік пен CO₂ түзілуі күрт артады – тыныс жиі әрі терең. * шартты сан.'}};
+App.reg('zhiilik',{init(sec){this.st=stageOf(sec);this.chart=Chart($('#fqChart'),{span:10,top:'тыныс'});this.m='rest';group('#fqModes',m=>{this.m=m;$('#fqN').textContent=FQ[m].txt;$('#fqNote').textContent=FQ[m].note});this.cur={r:17,d:.35,o:.25,c:.25,g:0}},
+ enter(sec){setGroup('#fqModes',this.m);$('#fqN').textContent=FQ[this.m].txt;$('#fqNote').textContent=FQ[this.m].note;this.ph=0;this.gp=0;this.tt=0;if(!W3.ok)return fallback(sec,'3D кейіпкердің');this.w=W3.use('runner',this.st);W3.setLabels([{text:'Өкпе',at:()=>this.w.lungs[0].getWorldPosition(W3.V(0,0,0)),side:'l'}])},
+ update(dt){const T=FQ[this.m],c=this.cur;['r','d','o','c','g'].forEach(k=>c[k]+=(T[k]-c[k])*Math.min(1,dt*.8));this.tt+=dt;this.ph+=dt*c.r/60;const b=breathB(this.ph%1)*c.d;this.chart.push(b,this.tt);this.chart.draw();
+  $('#fqD').style.width=c.d*100+'%';$('#fqO').style.width=c.o*100+'%';$('#fqC').style.width=c.c*100+'%';App.flow=(b-(this.b||0))/dt*.3;this.b=b;
+  if(!this.w)return;const w=this.w,g=c.g;w.lungs.forEach(l=>{l.scale.setScalar(.15*(1+.16*b))});w.chest.scale.set(.36*(1+.05*b),.48*(1+.02*b),.24*(1+.08*b));w.dia.position.y=.24-.06*b;
+  const fq=g<1?0:lerp(1.6,2.6,g-1);this.gp+=dt*(g>0?lerp(1.6,2.6,clamp(g-1)):0)*Math.PI*2*Math.min(1,g);const amp=g<=1?.5*g:lerp(.5,.85,g-1);const s=Math.sin(this.gp);
+  w.legs[0].up.rotation.x=s*amp;w.legs[1].up.rotation.x=-s*amp;w.legs[0].lo.rotation.x=Math.max(0,-Math.cos(this.gp))*amp*1.3;w.legs[1].lo.rotation.x=Math.max(0,Math.cos(this.gp))*amp*1.3;
+  w.arms[0].up.rotation.x=-s*amp*.9;w.arms[1].up.rotation.x=s*amp*.9;w.arms.forEach(a=>a.lo.rotation.x=-.2-amp*.9*(g>1?1:.4));w.body.position.y=Math.abs(Math.cos(this.gp))*.05*Math.min(1,g);w.torso.rotation.x=.12*clamp(g-1);
+  w.stripes.children.forEach(st=>{st.position.z+=dt*lerp(0,2.4,g/2)*(g>0?1:0);if(st.position.z>2)st.position.z-=4.2})},leave(){W3.release()}});
+
+/* ---- 17 summary ---- */
+App.reg('qorytyndy',{init(sec){this.st=stageOf(sec);$('#smReplay').onclick=()=>App.go(12);$('#smHome').onclick=()=>App.go(0);$('#smSteps').onclick=e=>{const li=e.target.closest('li');if(li){this.k=[...li.parentNode.children].indexOf(li);this.t=this.k*2.6+.01;this.show()}}},
+ enter(sec){this.t=0;this.k=-1;$$('#s-qorytyndy .statement').forEach(s=>s.classList.remove('on'));if(!W3.ok)return fallback(sec);const w=W3.use('body',this.st,{pos:W3.V(2.6,1.6,11.6),tgt:W3.V(0,1.2,0)});this.w=w;bodyReset(w,{brain:true,medulla:true,muscles:true});W3.op(w.G.shell,.4);W3.op(w.G.brain,.5);W3.setLabels([])},
+ show(){$$('#s-qorytyndy .statement').forEach((s,i)=>s.classList.toggle('on',i<=this.k));$$('#smSteps li').forEach((li,i)=>{li.classList.toggle('on',i===this.k);li.classList.toggle('done',i<this.k)})},
+ update(dt){this.t+=dt;const k=Math.min(4,Math.floor(this.t/2.6));if(k!==this.k){this.k=k;this.show()}if(!this.w)return;const w=this.w,G=w.G;const b=breathB((this.t/5.5)%1),db=b-(this.b||0);this.b=b;breathAll(w,b,db);
+  const g=.3+.25*Math.sin(this.t*4);const H={0:['nasal','phar','lar','trach','bronchi'],1:['nasal'],2:['lungR','lungL'],3:['diaph','ribs'],4:[]};BODY_KEYS.forEach(q=>q!=='particles'&&q!=='arrows'&&W3.glow(G[q],0));(H[this.k]||[]).forEach(q=>W3.glow(G[q],g));G.mMat.emissive.setRGB(this.k===3?g:0,0,0);G.medulla.material.color.setHSL(.13,1,this.k===4?.5+.25*Math.sin(this.t*6):.6);G.medulla.scale.setScalar(this.k===4?1.4+.3*Math.sin(this.t*6):1);G.alv.visible=this.k===2},leave(){W3.release()}});
+
+App.go(Math.max(0,SECTIONS.findIndex(s=>'#'+s[0]===location.hash)));requestAnimationFrame(loop);
+</script>
+</body>
+</html>

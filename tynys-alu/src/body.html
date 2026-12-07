@@ -1,0 +1,246 @@
+<div id="lab" aria-hidden="true"><div class="win"></div>
+<svg style="right:6%;top:6%;width:120px;height:260px" viewBox="0 0 120 260"><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M30 10 C100 50 20 90 90 130 S20 210 90 250" stroke="#8cc6f2"/><path d="M90 10 C20 50 100 90 30 130 S100 210 30 250" stroke="#9fe3cf"/></g><g stroke="#c9dff2" stroke-width="3"><path d="M40 30h40M45 70h30M40 110h40M45 150h30M40 190h40M45 230h30"/></g></svg>
+<svg style="left:2%;bottom:0;width:240px;height:260px" viewBox="0 0 240 260"><g fill="#9fd9b6" opacity=".55"><path d="M120 260 C110 180 60 150 20 120 C70 130 110 160 120 200Z"/><path d="M125 260 C130 170 170 120 225 95 C190 140 150 170 135 210Z"/><path d="M118 260 C100 150 110 80 140 30 C135 100 140 170 130 260Z"/></g></svg>
+</div>
+<div id="app">
+<nav id="nav" class="glass" aria-label="Бөлімдер">
+ <div class="brand"><svg viewBox="0 0 48 48"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1677d6"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lgB)"/><path d="M24 9v14M24 23l-5 4M24 23l5 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M19 17c-5 1-9 8-9 15 0 5 2 7 5 7s6-3 6-8v-9M29 17c5 1 9 8 9 15 0 5-2 7-5 7s-6-3-6-8v-9" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2.2"/></svg><div><b>Адам биологиясы</b><span>7-сынып · §27</span></div></div>
+ <ul id="navlist"></ul>
+ <button id="navToggle" title="Мәзірді жию">⟨ Мәзірді жию</button>
+</nav>
+<div id="main">
+ <header id="top" class="glass">
+  <button class="tb" id="menuBtn" aria-label="Мәзір"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="crumb"><b id="secNo">01 / 17</b><span id="secName">Басты бет</span></div>
+  <button class="tb" id="bHome" title="Басты бетке оралу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Басты бет</span></button>
+  <button class="tb" id="bPrev" title="Алдыңғы бет (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span class="t">Алдыңғы</span></button>
+  <button class="tb" id="bNext" title="Келесі бет (→)"><span class="t">Келесі</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="tb" id="bPause" title="Анимацияны тоқтату (бос орын)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="t">Тоқтату</span></button>
+  <button class="tb mint on" id="bTeacher" title="Мұғалім режимі: анимация өздігінен келесі кезеңге өтпейді"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg><span class="t">Мұғалім режимі</span></button>
+  <button class="tb" id="bPanels" title="Ақпараттық панельдерді жасыру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16"/></svg><span class="t">Тек модель</span></button>
+  <button class="tb" id="bSound" title="Дыбысты қосу / өшіру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path id="sndWave" d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12" opacity=".25"/></svg></button>
+  <button class="tb" id="bFull" title="Толық экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </header>
+ <div id="stageArea">
+
+<!-- 01 -->
+<section class="sec" id="s-basty" data-n="1">
+ <div class="col l">
+  <div class="head glass"><span class="no">§27</span><h1>Адамның тыныс алу мүшелері</h1><p>Оттегінің адам ағзасындағы саяхатына бірге аттанайық!</p></div>
+  <div class="card glass"><div class="goal"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#1d8bea" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="none" stroke="#1d8bea" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#1d8bea"/></svg><div><h3>Сабақтың мақсаты</h3><p>Адамның тыныс алу мүшелерінің құрылыс ерекшеліктері мен қызметін зерттеу.</p></div></div></div>
+  <div class="card glass"><p>Тыныс алу жүйесі – ағзаға оттекті қабылдап, көмірқышқыл газын сыртқа шығаруды қамтамасыз ететін мүшелер жиынтығы.</p></div>
+ </div>
+ <div class="stage" data-3d="home"><span class="kind">3D модель · айналдыруға болады</span></div>
+ <div class="col r">
+  <div class="card glass"><h3>Бүгін не көреміз?</h3><ul class="facts mint"><li>Тыныс алу жолдары мен өкпенің құрылысын</li><li>Ауаның мұрыннан альвеолаға дейінгі жолын</li><li>Альвеолалардағы газ алмасуды</li><li>Дем алу мен дем шығарудың механизмін</li><li>Тыныс алудың реттелуін</li></ul></div>
+  <div class="card glass"><h3>Модельге қараңыз</h3><p>Өкпе баяу кеңейіп, кішірейеді. Көгілдір бөлшектер – мұрын арқылы енетін ауа.</p></div>
+ </div>
+ <div class="ctrl glass"><button class="btn big" id="startTrip">Саяхатты бастау <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="sep"></span><span class="note">Тышқанмен немесе саусақпен айналдырыңыз, дөңгелекпен жақындатыңыз.</span></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="s-qurylys" data-n="2">
+ <div class="col l">
+  <div class="head glass"><span class="no">02</span><h1>Тыныс алу жүйесінің құрылысы</h1><p>Оқулықтағы 76-суретке сәйкес 12 бөлік.</p></div>
+  <div class="card glass"><p>Тыныс алу жүйесі <b>тыныс алу жолдарынан</b> (мұрын қуысы, жұтқыншақ, көмей, кеңірдек, бронхылар) және <b>өкпеден</b> тұрады.</p><p class="note">Нөмірлі белгіні немесе атауды басыңыз: мүше жарықпен ерекшеленеді, камера жақындайды.</p></div>
+  <div class="card glass"><h3>Қабаттар</h3><div class="grp" style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn on" data-layer="ribs">Қабырғалар</button><button class="btn on" data-layer="muscles">Бұлшықеттер</button><button class="btn on" data-layer="shell">Дене қабаты</button><button class="btn on" data-layer="labels">Атаулар</button></div><label class="rng" style="margin-top:8px">Мөлдірлік <input type="range" min="0" max="100" value="35" data-opacity="shell"></label></div>
+ </div>
+ <div class="stage" data-3d="structure"><span class="kind">3D модель · 12 бөлік</span></div>
+ <div class="col r"><div class="card glass pinfo" id="partInfo"><h2>Мүшені таңдаңыз</h2><p>Модельдегі нөмірлі белгілердің бірін басыңыз. Мұнда мүшенің құрылысы мен қызметі көрсетіледі.</p></div>
+  <div class="card glass"><h3>Тізім</h3><div id="partList" style="display:flex;flex-wrap:wrap;gap:6px"></div></div></div>
+ <div class="ctrl glass"><button class="btn" id="partsReset">Барлығын көрсету</button><button class="btn" data-act="breath">Тыныс алу қозғалысы</button><span class="note">360° айналдыру · жақындату/алыстату · оң жақтағы құралдар</span></div>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="s-muryn" data-n="3">
+ <div class="col l">
+  <div class="head glass"><span class="no">03</span><h1>Мұрын қуысы</h1><p>Ауа ағзаға алғаш енетін бөлім.</p></div>
+  <div class="card glass"><ul class="facts"><li>Мұрын қуысы ауаны қабылдайды.</li><li>Ауаны шаң-тозаң мен микроағзалардан тазартады.</li><li>Қан капиллярлары арқылы ауаны жылытады.</li><li>Шырышты қабат ауаны ылғалдандырады.</li><li>Иіс сезу рецепторлары иісті қабылдайды.</li><li>Кірпікшелі эпителий бөгде бөлшектерді шығаруға көмектеседі.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="nose"><span class="kind">Анатомиялық қима · 2D анимация</span></div>
+ <div class="col r">
+  <div class="card glass pinfo" id="noseInfo"></div>
+  <div class="card glass"><h3>Ауыз қуысы</h3><p>Ауыз қуысы – тыныс алудың қосымша жолы. Ауыз арқылы алынған ауа мұрындағыдай жақсы тазармайды, жылынбайды және ылғалданбайды.</p></div>
+ </div>
+ <div class="ctrl glass"><span class="lab">Процесс:</span><div class="grp" id="noseModes"><button class="btn on" data-m="all">Жалпы көрініс</button><button class="btn" data-m="clean">Ауаның тазартылуы</button><button class="btn" data-m="warm">Ауаның жылынуы</button><button class="btn" data-m="wet">Ауаның ылғалдануы</button><button class="btn" data-m="smell">Иіс сезу</button></div><span class="sep"></span><button class="btn" id="noseMouth">Ауызбен тыныс алу</button></div>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="s-zhutqynshaq" data-n="4">
+ <div class="col l">
+  <div class="head glass"><span class="no">04</span><h1>Мұрын-жұтқыншақ және жұтқыншақ</h1></div>
+  <div class="card glass"><p><b>Жұтқыншақ</b> – тыныс алу және асқорыту жүйелерінің ортақ бөлімі. Жұтқыншақтан ауа көмейге, ал тағам өңешке бағытталады.</p></div>
+  <div class="card glass"><h3>Жұтқыншақтың бөлімдері</h3><ul class="facts"><li><b>Мұрын-жұтқыншақ</b> – мұрын қуысы жалғасатын жоғарғы бөлім.</li><li><b>Ауыз-жұтқыншақ</b> – ауыз қуысымен байланысатын ортаңғы бөлім.</li><li><b>Көмей-жұтқыншақ</b> – көмейге және өңешке ашылатын төменгі бөлім.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="pharynx"><span class="kind">Бас пен мойынның қимасы · 2D анимация</span></div>
+ <div class="col r">
+  <div class="card glass"><h3>Шартты белгілер</h3><p><span class="tag" style="background:rgba(47,155,255,.15);color:#0f6cc4">көгілдір</span> – ауаның жолы</p><p><span class="tag" style="background:rgba(255,157,77,.18);color:#b35a12">қызғылт сары</span> – тағамның жолы</p></div>
+  <div class="card glass pinfo" id="pharInfo"></div>
+ </div>
+ <div class="ctrl glass"><div class="grp" id="pharModes"><button class="btn on" data-m="air">Ауаның қозғалысы</button><button class="btn" data-m="food" style="--c:#ff9d4d">Тағамның қозғалысы</button><button class="btn" data-m="both">Екеуін салыстыру</button></div></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="s-komei" data-n="5">
+ <div class="col l">
+  <div class="head glass"><span class="no">05</span><h1>Көмей</h1><p>Жұтқыншақ пен кеңірдектің арасындағы шеміршекті түтік.</p></div>
+  <div class="card glass"><h3>Бөліктері</h3><ul class="facts"><li>Көмей шеміршектері</li><li>Көмей қақпашығы</li><li>Дауыс байламдары</li><li>Кеңірдекке өтетін жол</li></ul></div>
+  <div class="card glass"><h3>Қызметтері</h3><ul class="facts mint"><li>Ауаны кеңірдекке өткізеді.</li><li>Дауыс түзілуіне қатысады.</li><li>Тағамның тыныс алу жолына түсуінен қорғайды.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="larynx"><span class="kind">3D модель · көмей</span></div>
+ <div class="col r"><div class="card glass pinfo" id="larInfo"></div><div class="card glass"><h3>Жоғарыдан көрініс</h3><div style="position:relative;height:170px"><svg id="glottis" viewBox="0 0 200 160" style="width:100%;height:100%"></svg></div><p class="note">Дауыс саңылауы: дауыс байламдарының арасы.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="larModes"><button class="btn on" data-m="breath">Тыныс алу</button><button class="btn" data-m="swallow">Жұтыну</button><button class="btn" data-m="voice">Дыбыс шығару</button></div><span class="sep"></span><button class="btn" data-act="lar-cut">Шеміршекті мөлдір ету</button></div>
+</section>
+
+<!-- 06 -->
+<section class="sec" id="s-kenirdek" data-n="6">
+ <div class="col l">
+  <div class="head glass"><span class="no">06</span><h1>Кеңірдек</h1></div>
+  <div class="card glass"><ul class="facts"><li>Кеңірдек – көмейдің жалғасы.</li><li>Өңештің алдында орналасады.</li><li>Жартылай шеміршекті сақиналардан тұрады.</li><li>Шеміршекті сақиналар кеңірдектің қабысып қалмауына көмектеседі.</li><li>Ауаны бронхыларға өткізеді.</li><li>Төменгі жағында екі негізгі бронхыға тармақталады.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="trachea"><span class="kind">3D модель · кеңірдек</span></div>
+ <div class="col r"><div class="card glass pinfo" id="trInfo"></div></div>
+ <div class="ctrl glass"><div class="grp" id="trModes"><button class="btn on" data-m="out">Сыртқы құрылысы</button><button class="btn" data-m="in">Ішіне кіру</button><button class="btn" data-m="rings">Шеміршекті сақиналар</button><button class="btn" data-m="cilia">Кірпікшелі эпителий</button></div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" id="s-bronkh" data-n="7">
+ <div class="col l">
+  <div class="head glass"><span class="no">07</span><h1>Бронхылар мен бронхиолалар</h1></div>
+  <div class="card glass"><ul class="facts"><li>Бронхылар ауаны өкпеге жеткізеді.</li><li>Өкпенің ішінде бірнеше рет тармақталады.</li><li>Ұсақ бронхылар бронхиолаларға жалғасады.</li><li>Бронхиолалар арқылы ауа альвеолаларға жеткізіледі.</li></ul></div>
+  <div class="card glass"><h3>Тармақталу деңгейі</h3><div id="brLevels" class="note"></div></div>
+ </div>
+ <div class="stage" data-3d="bronchi"><span class="kind">3D модель · бронхы ағашы</span></div>
+ <div class="col r"><div class="card glass pinfo" id="brInfo"><h2>Бронхы ағашы</h2><p>Кеңірдек екі негізгі бронхыға бөлінеді. Оң жақ бронхы қысқалау әрі тігірек, сол жақ бронхы ұзынырақ. Әр тармақ қайта-қайта екіге бөлініп, ағаш тәрізді жүйе түзеді.</p></div></div>
+ <div class="ctrl glass"><div class="grp"><button class="btn" id="brGrow">Тармақталуды көрсету</button><button class="btn on" id="brFlow">Ауа ағыны</button><button class="btn" id="brExplore">Бронхы ағашын зерттеу</button><button class="btn" id="brLung">Өкпені жасыру</button></div><label class="rng">Өкпенің мөлдірлігі <input type="range" min="0" max="100" value="25" data-opacity="lungs"></label></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" id="s-okpe" data-n="8">
+ <div class="col l">
+  <div class="head glass"><span class="no">08</span><h1>Өкпенің құрылысы</h1></div>
+  <div class="card glass"><ul class="facts"><li>Өкпе – кеуде қуысында орналасқан жұп мүше.</li><li>Оң жақ өкпе <b>үш</b> бөліктен тұрады.</li><li>Сол жақ өкпе <b>екі</b> бөліктен тұрады.</li><li>Сол жақ өкпе жүрекке байланысты кішілеу: оның алдыңғы шетінде жүрек орналасатын ойық бар.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="lungs"><span class="kind">3D модель · өкпе</span></div>
+ <div class="col r"><div class="card glass pinfo" id="lgInfo"></div><div class="card glass"><h3>Бөліктердің түсі</h3><p><span class="tag" style="background:#fbd0d6;color:#8a2a3a">жоғарғы</span> <span class="tag" style="background:#fde0c8;color:#8a4a1a">ортаңғы</span> <span class="tag" style="background:#e9c6ee;color:#6b2a7a">төменгі</span></p><p class="note">Ортаңғы бөлік тек оң жақ өкпеде болады.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="lgModes"><button class="btn" data-m="right">Оң жақ өкпе</button><button class="btn" data-m="left">Сол жақ өкпе</button><button class="btn" data-m="inner">Ішкі құрылыс</button><button class="btn" data-m="heart">Жүректің орналасуы</button></div><label class="rng">Мөлдірлік <input type="range" min="0" max="100" value="0" data-opacity="lungs"></label></div>
+</section>
+
+<!-- 09 -->
+<section class="sec" id="s-alveola" data-n="9">
+ <div class="col l">
+  <div class="head glass"><span class="no">09</span><h1>Альвеолалар және газ алмасу</h1></div>
+  <div class="card glass"><p>Альвеолалардың қабырғасы жұқа және олар қылтамырлар торымен қоршалған. Осы құрылыс газ алмасуға мүмкіндік береді.</p><p>Альвеолалардың көп болуы өкпенің газ алмасу бетінің ауданын арттырады.</p></div>
+  <div class="card glass"><h3>Шартты белгілер</h3><p><span class="tag" style="background:rgba(47,155,255,.15);color:#0f6cc4">O₂</span> оттек – альвеоладан қанға</p><p><span class="tag v">CO₂</span> көмірқышқыл газы – қаннан альвеолаға</p><p><span class="tag" style="background:#f6c9cf;color:#8f1d2c">ашық қызыл</span> оттекке қаныққан қан</p><p><span class="tag" style="background:#d9a3ab;color:#4a0b16">қою қызыл</span> оттегі аз қан</p></div>
+ </div>
+ <div class="stage" data-2d="alv"><span class="kind">Микроскопиялық деңгей · 2D анимация</span></div>
+ <div class="col r"><div class="card glass pinfo" id="alvInfo"></div><div class="card glass"><h3>Камера</h3><div id="alvZoom" class="route"></div></div></div>
+ <div class="ctrl glass"><div class="grp" id="alvModes"><button class="btn" data-m="o2">Оттектің қанға өтуі</button><button class="btn v" data-m="co2">Көмірқышқыл газының бөлінуі</button><button class="btn m on" data-m="full">Толық газ алмасу</button></div><label class="rng">Жылдамдық <input type="range" min="10" max="150" value="70" id="alvSpeed"><span id="alvSpV">0.7x</span></label></div>
+</section>
+
+<!-- 10 -->
+<section class="sec" id="s-sayakhat" data-n="10">
+ <div class="col l">
+  <div class="head glass"><span class="no">10</span><h1>Оттегінің саяхаты</h1><p>Сіз – ауадағы оттек молекуласысыз.</p></div>
+  <div class="card glass pinfo" id="jInfo"></div>
+ </div>
+ <div class="stage" data-2d="journey"><span class="kind">Кинематографиялық 2D анимация · камера молекуланың соңынан жүреді</span><div class="cap" id="jCap"></div></div>
+ <div class="col r"><div class="card glass"><h3>Режим</h3><div class="grp" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn on" id="jAuto">Автоматты</button><button class="btn" id="jManual">Мұғалім басқарады</button></div><p class="note" style="margin-top:8px">Мұғалім режимінде молекула әр мүшеде тоқтап, «Келесі кезең» батырмасын күтеді.</p></div><div class="card glass"><h3>Жылдамдық</h3><div class="grp" style="display:flex;gap:6px;flex-wrap:wrap" id="jSpd"><button class="btn" data-s=".5">0.5x</button><button class="btn on" data-s="1">1x</button><button class="btn" data-s="1.5">1.5x</button></div></div></div>
+ <div class="ctrl glass" style="flex-direction:column;align-items:stretch"><div class="grp"><button class="btn on" id="jStart">Бастау</button><button class="btn" id="jStop">Тоқтату</button><button class="btn" id="jCont">Жалғастыру</button><button class="btn" id="jPrev">Алдыңғы кезең</button><button class="btn" id="jNext">Келесі кезең</button><button class="btn" id="jRe">Қайта бастау</button><div class="prog"><i id="jProg"></i></div></div><div class="route" id="jRoute"></div></div>
+</section>
+
+<!-- 11 -->
+<section class="sec" id="s-dem-alu" data-n="11">
+ <div class="col l">
+  <div class="head glass"><span class="no">11</span><h1>Дем алу механизмі</h1><p>Инспирация – белсенді процесс.</p></div>
+  <div class="card glass"><ol class="steps" id="inSteps"><li>Қабырғааралық бұлшықеттер жиырылады.</li><li>Қабырғалар жоғары және сыртқа қарай көтеріледі.</li><li>Көкет жиырылып, жазылады және төмен түседі.</li><li>Кеуде қуысының көлемі ұлғаяды.</li><li>Өкпе кеңейіп, ішіндегі ауа қысымы төмендейді.</li><li>Сыртқы ауа өкпеге енеді.</li></ol></div>
+ </div>
+ <div class="stage" data-3d="inhale"><span class="kind">3D модель · кеуде қуысы</span><div class="cap" id="inCap"></div></div>
+ <div class="col r">
+  <div class="card glass"><h3>Көрсеткіштер</h3><div class="meter"><div class="t">Кеуде қуысының көлемі <em id="inV">—</em></div><div class="bar"><i id="inVb"></i></div></div><div class="meter v"><div class="t">Өкпе ішіндегі қысым <em id="inP">—</em></div><div class="bar"><i id="inPb"></i></div></div></div>
+  <div class="card glass"><h3>Шприц мысалы</h3><p>Поршень тартылғанда шприцтің ішкі көлемі артады, ішіндегі қысым төмендейді де, ауа ішке кіреді.</p><button class="btn" id="syrBtn">Шприц мысалын көру</button></div>
+ </div>
+ <div class="ctrl glass"><button class="btn on" id="inPlay">Ойнату</button><button class="btn" id="inPrev">Алдыңғы кезең</button><button class="btn" id="inNext">Келесі кезең</button><button class="btn" id="inReset">Басынан</button><span class="sep"></span><span class="note">Кезеңді тізімнен басып та таңдауға болады.</span></div>
+ <div class="modal" id="syrModal"><div class="box glass"><button class="btn x" id="syrX">Жабу</button><h2>Шприц және дем алу</h2><svg id="syrSvg" viewBox="0 0 820 300" style="width:100%;height:auto"></svg><p id="syrTxt" style="font-size:18px;margin:6px 0 0"></p><div style="display:flex;gap:8px;margin-top:8px"><button class="btn on" id="syrPlay">Поршеньді тарту</button></div></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" id="s-dem-shygaru" data-n="12">
+ <div class="col l">
+  <div class="head glass"><span class="no">12</span><h1>Дем шығару механизмі</h1><p>Қалыпты дем шығару – бұлшықеттердің босаңсуы.</p></div>
+  <div class="card glass"><ol class="steps ex" id="exSteps"><li>Қабырғааралық бұлшықеттер босаңсиды.</li><li>Қабырғалар төмен және ішке қарай қозғалады.</li><li>Көкет босаңсып, күмбез тәрізді пішінге келеді және жоғары көтеріледі.</li><li>Кеуде қуысының көлемі кішірейеді.</li><li>Өкпенің көлемі азайып, ішкі ауа қысымы артады.</li><li>Ауа өкпеден сыртқа шығады.</li></ol></div>
+ </div>
+ <div class="stage" data-3d="exhale"><span class="kind">3D модель · кеуде қуысы</span><div class="cap" id="exCap"></div></div>
+ <div class="col r">
+  <div class="card glass"><h3>Көрсеткіштер</h3><div class="meter"><div class="t">Кеуде қуысының көлемі <em id="exV">—</em></div><div class="bar"><i id="exVb"></i></div></div><div class="meter v"><div class="t">Өкпе ішіндегі қысым <em id="exP">—</em></div><div class="bar"><i id="exPb"></i></div></div></div>
+  <div class="card glass"><h3>Шығатын ауа</h3><p>Күлгін бөлшектер – альвеолалардан шыққан, көмірқышқыл газы көп ауа. Ол бронхылар, кеңірдек, көмей, жұтқыншақ және мұрын қуысы арқылы сыртқа шығады.</p></div>
+ </div>
+ <div class="ctrl glass"><button class="btn v on" id="exPlay">Ойнату</button><button class="btn" id="exPrev">Алдыңғы кезең</button><button class="btn" id="exNext">Келесі кезең</button><button class="btn" id="exReset">Басынан</button></div>
+</section>
+
+<!-- 13 -->
+<section class="sec" id="s-tsikl" data-n="13">
+ <div class="col l">
+  <div class="head glass"><span class="no">13</span><h1>Тыныс алудың толық циклі</h1></div>
+  <div class="card glass"><h3>Қазіргі кезең</h3><div class="big-n" id="cyPh" style="font-size:clamp(22px,1.8vw,32px)">Дем алу</div><p id="cyTx" style="margin-top:6px"></p></div>
+  <div class="card glass"><h3>Газ алмасу үздіксіз жүреді</h3><p>Альвеолаларда газ алмасу тек дем алған сәтте ғана емес, үнемі жүреді: дем шығарғаннан кейін де өкпеде ауа қалады, ал қан қылтамырлар арқылы тоқтамай ағады.</p></div>
+ </div>
+ <div class="stage" data-3d="cycle"><span class="kind">3D модель · толық цикл</span><div class="inset" id="cyInset" style="right:12px;bottom:12px;width:min(190px,24%);aspect-ratio:1;display:none"><canvas></canvas></div></div>
+ <div class="col r"><div class="card glass"><h3>Көрсету</h3><div style="display:flex;flex-wrap:wrap;gap:6px" id="cyTog"><button class="btn on" data-t="gas">Газ алмасуды көрсету</button><button class="btn on" data-t="ribs">Қабырғаларды көрсету</button><button class="btn on" data-t="muscles">Бұлшықеттерді көрсету</button><button class="btn on" data-t="air">Ауа бөлшектерін көрсету</button></div></div><div class="card glass"><h3>Өкпе көлемінің өзгеруі</h3><div class="chart"><canvas id="cyChart"></canvas></div><p class="note">График пен модель бір уақыт шкаласымен қозғалады.</p></div></div>
+ <div class="ctrl glass"><div class="grp" id="cyModes"><button class="btn" data-m="in">Дем алу</button><button class="btn v" data-m="ex">Дем шығару</button><button class="btn m on" data-m="auto">Автоматты цикл</button><button class="btn" data-m="slow">Баяу көрсету</button></div><span class="sep"></span><span class="lab">Жылдамдық:</span><div class="grp" id="cySpd"><button class="btn" data-s=".25">0.25x</button><button class="btn" data-s=".5">0.5x</button><button class="btn on" data-s="1">1x</button><button class="btn" data-s="2">2x</button></div></div>
+</section>
+
+<!-- 14 -->
+<section class="sec" id="s-rettelu" data-n="14">
+ <div class="col l">
+  <div class="head glass"><span class="no">14</span><h1>Тыныс алудың реттелуі</h1></div>
+  <div class="card glass"><ul class="facts"><li>Тыныс алу жүйкелік-гуморальдық жолмен реттеледі.</li><li>Тыныс алу орталығы сопақша мида орналасқан.</li><li>Ми дем алу мен дем шығаруды реттейді.</li><li>Қанда көмірқышқыл газының мөлшері артқанда тыныс алу орталығының белсенділігі өзгереді.</li><li>Жүйке импульстері көкет пен қабырғааралық бұлшықеттерге беріледі.</li></ul></div>
+ </div>
+ <div class="stage" data-2d="reg"><span class="kind">Жеңілдетілген оқу моделі · 2D анимация</span><div class="cap" id="regCap"></div></div>
+ <div class="col r"><div class="card glass"><h3>Көрсеткіштер</h3><div class="meter v"><div class="t">Қандағы CO₂ <em id="regC">қалыпты</em></div><div class="bar"><i id="regCb"></i></div></div><div class="meter m"><div class="t">Тыныс алу орталығының белсенділігі</div><div class="bar"><i id="regAb"></i></div></div><p style="margin-top:10px">Тыныс алу жиілігі: <b id="regR" class="big-n" style="font-size:30px">17</b> рет/мин</p><p class="note">Сандар – шартты оқу моделі.</p></div></div>
+ <div class="ctrl glass"><button class="btn big" id="regGo" style="min-height:46px;font-size:16px">CO₂ мөлшерін арттыру</button><button class="btn" id="regReset">Қалыпқа келтіру</button><span class="note">Анимация: CO₂ артады → орталық белсендіреді → импульстер → тыныс жиілейді → CO₂ қалыпқа келеді.</span></div>
+</section>
+
+<!-- 15 -->
+<section class="sec" id="s-reflex" data-n="15">
+ <div class="col l">
+  <div class="head glass"><span class="no">15</span><h1>Қорғаныш рефлекстері</h1></div>
+  <div class="card glass"><p>Тыныс алу жолдарына бөгде бөлшектер түскенде ағза оларды рефлекс арқылы күшпен сыртқа шығарады.</p></div>
+  <div class="card glass"><h3>Кезеңдер</h3><ol class="steps" id="rfSteps"></ol></div>
+ </div>
+ <div class="stage" data-2d="reflex"><span class="kind">Анатомиялық қима · 2D анимация</span><div class="cap" id="rfCap"></div></div>
+ <div class="col r"><div class="card glass pinfo" id="rfInfo"></div></div>
+ <div class="ctrl glass"><div class="grp" id="rfModes"><button class="btn on" data-m="sneeze">Түшкіру</button><button class="btn" data-m="cough">Жөтелу</button></div><span class="sep"></span><button class="btn" id="rfRun">Қайта көрсету</button><button class="btn" id="rfSlow">Баяу режим</button></div>
+</section>
+
+<!-- 16 -->
+<section class="sec" id="s-zhiilik" data-n="16">
+ <div class="col l">
+  <div class="head glass"><span class="no">16</span><h1>Тыныс алу жиілігі</h1></div>
+  <div class="card glass"><ul class="facts"><li>Дене белсенділігі артқанда ағзаға оттек көбірек қажет болады.</li><li>Бұлшықеттердің энергияға қажеттілігі артады.</li><li>Көмірқышқыл газы көбірек түзіледі.</li><li>Тыныс алу жиілігі мен тереңдігі өзгереді.</li></ul></div>
+ </div>
+ <div class="stage" data-3d="runner"><span class="kind">3D кейіпкер</span></div>
+ <div class="col r"><div class="card glass"><h3>Тыныс алу жиілігі</h3><div class="big-n"><span id="fqN">16–18</span> <span style="font-size:.45em;color:var(--ink2)">рет/мин</span></div><div class="meter"><div class="t">Тереңдігі</div><div class="bar"><i id="fqD"></i></div></div><div class="meter m"><div class="t">Оттекке қажеттілік</div><div class="bar"><i id="fqO"></i></div></div><div class="meter v"><div class="t">Түзілетін CO₂</div><div class="bar"><i id="fqC"></i></div></div><p class="note" id="fqNote">Тыныштық күйі: оқулық бойынша минутына 16–18 рет.</p></div><div class="card glass"><h3>Тыныс алу графигі</h3><div class="chart"><canvas id="fqChart"></canvas></div></div></div>
+ <div class="ctrl glass"><div class="grp" id="fqModes"><button class="btn on" data-m="rest">Тыныштық күйі</button><button class="btn" data-m="walk">Жаяу жүру</button><button class="btn" data-m="run">Жүгіру</button></div><span class="note">* Жаяу жүру мен жүгіру кезіндегі сандар – нақты медициналық өлшем емес, шартты анимациялық модель.</span></div>
+</section>
+
+<!-- 17 -->
+<section class="sec" id="s-qorytyndy" data-n="17">
+ <div class="col l">
+  <div class="head glass"><span class="no">17</span><h1>Қорытынды</h1></div>
+  <div class="card glass"><p class="final">Тыныс алу – ағзаның тіршілігін қамтамасыз ететін үздіксіз процесс.</p></div>
+ </div>
+ <div class="stage" data-3d="summary"><span class="kind">3D модель</span>
+  <div class="statement" style="left:3%;top:6%"><b>1</b>Тыныс алу жолдары ауаны өкпеге жеткізеді.</div>
+  <div class="statement" style="right:9%;top:6%"><b>2</b>Мұрын қуысында ауа тазарады, жылынады және ылғалданады.</div>
+  <div class="statement" style="left:3%;top:42%"><b>3</b>Альвеолаларда газ алмасу жүреді.</div>
+  <div class="statement" style="right:9%;top:42%"><b>4</b>Көкет пен қабырғааралық бұлшықеттер тыныс алу қозғалыстарын қамтамасыз етеді.</div>
+  <div class="statement" style="left:34%;bottom:4%"><b>5</b>Тыныс алу орталығы тыныс алу процесін реттейді.</div>
+ </div>
+ <div class="col r"><div class="card glass"><h3>Негізгі тұжырымдар</h3><ol class="steps" id="smSteps"><li>Тыныс алу жолдары</li><li>Мұрын қуысы</li><li>Альвеолалар</li><li>Тыныс алу қозғалыстары</li><li>Тыныс алу орталығы</li></ol></div></div>
+ <div class="ctrl glass"><button class="btn big" id="smReplay">Толық процесті қайта көру</button><button class="btn" id="smHome">Басты бетке оралу</button></div>
+</section>
+
+ </div>
+</div>
+</div>
